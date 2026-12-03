@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    proxy: { '/api': 'http://localhost:3001' },
+    // ws: also forward the WebSocket (/api/live).
+    proxy: { '/api': { target: 'http://localhost:3001', ws: true } },
   },
 });

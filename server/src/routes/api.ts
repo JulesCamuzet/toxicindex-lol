@@ -1,19 +1,10 @@
 import { Router } from 'express';
 import type { Collector } from '../collector/collector.js';
-import { config } from '../config.js';
-import { countMatches, countMatchesSince } from '../db/matchRepository.js';
-import { countPlayers } from '../db/playerRepository.js';
-import { rawStats } from '../db/rawRepository.js';
-import { pendingPreview } from '../metrics/pendingPreview.js';
 import type { RiotClient } from '../riot/riotClient.js';
-import { ALL_TIERS } from '../riot/types.js';
+import { parseTier } from './parseTier.js';
+import { buildStatus } from '../services/status.js';
 import { getHistory, getHourlyProfile, getLiveIndex, getTierSummaries } from '../services/indexService.js';
 
-/** `?tier=GOLD` -> 'GOLD'; missing, "ALL" or unknown -> undefined (all tiers). */
-function parseTier(value: unknown): string | undefined {
-  const tier = String(value ?? '').toUpperCase();
-  return (ALL_TIERS as string[]).includes(tier) ? tier : undefined;
-}
 
 export function createApiRouter(collector: Collector | null, riot: RiotClient | null) {
   const router = Router();
@@ -36,19 +27,7 @@ export function createApiRouter(collector: Collector | null, riot: RiotClient | 
   });
 
   router.get('/status', (_req, res) => {
-    res.json({
-      region: 'EUW',
-      keyConfigured: Boolean(config.riotApiKey),
-      collector: collector?.stats ?? null,
-      backfill: collector?.backfill.progress() ?? null,
-      requestCount: riot?.requestCount ?? 0,
-      lastError: riot?.lastError ?? null,
-      playersTracked: countPlayers(),
-      matchesTotal: countMatches(),
-      matchesLastHour: countMatchesSince(Date.now() - 3600_000),
-      rawMatches: rawStats(), // full Riot matches kept for future signals (count and compressed size)
-      pendingSignals: pendingPreview(), // raw values of signals not scored yet, to check their detection early
-    });
+    res.json(buildStatus(collector, riot));
   });
 
   return router;

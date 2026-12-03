@@ -5,6 +5,7 @@ import { Collector } from './collector/collector.js';
 import { upgradeStoredData } from './collector/dataVersion.js';
 import { config } from './config.js';
 import { RiotClient } from './riot/riotClient.js';
+import { LiveHub } from './live/liveHub.js';
 import { createApiRouter } from './routes/api.js';
 
 const riot = config.riotApiKey ? new RiotClient(config.riotApiKey) : null;
@@ -27,7 +28,7 @@ if (existsSync(clientDist)) {
   console.log(`[server] serving client from ${clientDist}`);
 }
 
-app.listen(config.port, config.host, () => {
+const server = app.listen(config.port, config.host, () => {
   console.log(`[server] listening on http://${config.host}:${config.port}`);
   if (collector) {
     collector.start();
@@ -36,3 +37,6 @@ app.listen(config.port, config.host, () => {
     console.warn('[collector] no RIOT_API_KEY set: serving stored data only (try `npm run seed:demo`).');
   }
 });
+
+// Pages receive their data over a WebSocket (/api/live) instead of polling the REST routes.
+new LiveHub(server, collector, riot);

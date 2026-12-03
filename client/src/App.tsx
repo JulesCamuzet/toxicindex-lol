@@ -1,6 +1,5 @@
 import './App.css';
-import { useCallback } from 'react';
-import { fetchHistory, fetchHourly, fetchIndex, fetchStatus, fetchTiers, HISTORY_HOURS } from './api/api';
+import { HISTORY_HOURS } from './api/api';
 import BackfillProgress from './components/BackfillProgress/BackfillProgress';
 import Breakdown from './components/Breakdown/Breakdown';
 import DemoBanner from './components/DemoBanner/DemoBanner';
@@ -12,22 +11,15 @@ import StatusStrip from './components/StatusStrip/StatusStrip';
 import TierSelector from './components/TierSelector/TierSelector';
 import TiltClock from './components/TiltClock/TiltClock';
 import TopBar from './components/TopBar/TopBar';
-import { usePolling } from './hooks/usePolling';
+import { useLiveData } from './hooks/useLiveData';
 import { useTierParam } from './hooks/useTierParam';
 import { tierLabel } from './utils/tiers';
-
-const MINUTE = 60_000;
 
 export default function App() {
   const [tier, setTier] = useTierParam();
 
-  // New fetchers when the tier changes, so polling restarts immediately for that tier.
-  const index = usePolling(useCallback(() => fetchIndex(tier), [tier]), MINUTE);
-  const history = usePolling(useCallback(() => fetchHistory(tier), [tier]), 5 * MINUTE);
-  const hourly = usePolling(useCallback(() => fetchHourly(tier), [tier]), 15 * MINUTE);
-  const tiers = usePolling(fetchTiers, MINUTE);
-  // Faster refresh while the backfill runs, so the progress bar moves.
-  const status = usePolling(fetchStatus, 5_000);
+  // Pushed by the server: no polling.
+  const { index, history, hourly, tiers, status } = useLiveData(tier);
   const scope = tierLabel(tier);
 
   return (

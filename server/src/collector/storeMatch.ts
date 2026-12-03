@@ -2,6 +2,7 @@ import { insertMatch } from '../db/matchRepository.js';
 import { insertParticipations } from '../db/participationRepository.js';
 import { saveRawMatch } from '../db/rawRepository.js';
 import { touchPlayers } from '../db/playerRepository.js';
+import { notifyDataChanged } from '../live/dataEvents.js';
 import { extractMatch, extractParticipations } from '../metrics/extract.js';
 import type { MatchDto } from '../riot/types.js';
 
@@ -18,4 +19,5 @@ export function storeMatch(match: MatchDto, tier: string) {
     tier,
     match.info.gameEndTimestamp,
   );
+  notifyDataChanged();
 }
