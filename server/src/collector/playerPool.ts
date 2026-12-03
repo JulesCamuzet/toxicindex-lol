@@ -23,7 +23,7 @@ export async function refreshPlayerPool(riot: RiotClient) {
     try {
       const puuids = await fetchTierPuuids(riot, tier);
       upsertPlayers(sample(puuids, config.collector.playersPerTier), tier);
-      trimTier(tier, config.collector.playersPerTier);
+      trimTier(tier, config.collector.maxPlayersPerTier);
     } catch (err) {
       // A rejected key will fail for every tier: let the collector stop instead of retrying forever.
       if (err instanceof RiotApiError && (err.status === 401 || err.status === 403)) throw err;

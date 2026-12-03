@@ -11,6 +11,8 @@ export const config = {
   // Behind a reverse proxy (Caddy) the app only needs to listen locally.
   host: process.env.HOST ?? '127.0.0.1',
   dbPath: process.env.DB_PATH ?? 'data/toxicindex.db',
+  // LOG_REQUESTS=1 logs every Riot API call (status, duration, path).
+  logRequests: process.env.LOG_REQUESTS === '1',
 
   // EUW routing: platform host for league-v4, regional host for match-v5.
   platformHost: 'euw1.api.riotgames.com',
@@ -22,13 +24,17 @@ export const config = {
 
   // Development key limits. Riot applies them per routing host,
   // so each host gets its own limiter.
+  // The 1-per-1.25s window spreads requests evenly (same throughput, ~48/min) instead of
+  // bursting 100 requests then waiting up to 2 minutes.
   rateLimits: [
     { max: 20, windowMs: 1_000 },
     { max: 100, windowMs: 120_000 },
+    { max: 1, windowMs: 1_250 },
   ],
 
   collector: {
-    playersPerTier: 60, // pool size kept per tier
+    playersPerTier: 60, // players sampled from the ladder per tier at each pool refresh
+    maxPlayersPerTier: 400, // cap once players found in matches are added
     poolRefreshMs: 6 * 3600_000, // refresh the player pool every 6h
     firstLookbackMs: 3 * 3600_000, // how far back we look for a never-polled player
     matchesPerPoll: 5,

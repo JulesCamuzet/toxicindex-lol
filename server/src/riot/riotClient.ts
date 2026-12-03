@@ -29,8 +29,14 @@ export class RiotClient {
     const limiter = this.limiterFor(host);
     await limiter.acquire();
 
+    const started = Date.now();
     const res = await fetch(`https://${host}${path}`, { headers: { 'X-Riot-Token': this.apiKey } });
     this.requestCount++;
+    if (config.logRequests) {
+      // PUUIDs are shortened: enough to follow a player, not worth keeping in full in logs.
+      const shown = path.replace(/by-puuid\/([\w-]{8})[\w-]+/, 'by-puuid/$1…');
+      console.log(`[riot] ${res.status} ${Date.now() - started}ms ${shown}`);
+    }
 
     if (res.status === 429 && attempt < 3) {
       const retryAfter = Number(res.headers.get('retry-after') ?? 10);

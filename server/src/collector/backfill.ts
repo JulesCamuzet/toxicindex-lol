@@ -1,9 +1,9 @@
 import { config } from '../config.js';
-import { countMatchesByTierSince, insertMatch, matchExists } from '../db/matchRepository.js';
+import { countMatchesByTierSince, matchExists } from '../db/matchRepository.js';
 import { markBackfilled, markPolled, nextPlayerToBackfill } from '../db/playerRepository.js';
-import { extractMatch } from '../metrics/extract.js';
 import type { RiotClient } from '../riot/riotClient.js';
 import { ALL_TIERS } from '../riot/types.js';
+import { storeMatch } from './storeMatch.js';
 
 export interface TierProgress {
   tier: string;
@@ -82,12 +82,18 @@ export class Backfill {
     markBackfilled(player.puuid);
     markPolled(player.puuid, now); // live polling continues from here
 
+    let added = 0;
     for (const id of ids) {
       if (matchExists(id)) continue;
       const match = await this.riot.getMatch(id);
       if (match.info.queueId !== config.queueId) continue;
-      insertMatch(extractMatch(match, next.tier));
+      storeMatch(match, next.tier);
       this.fetched++;
+      added++;
     }
+    console.log(
+      `[backfill] ${next.tier}: player ${player.puuid.slice(0, 8)}… had ${ids.length} games in 48h, ${added} new` +
+        ` (tier ${next.have + added}/${next.target})`,
+    );
   }
 }

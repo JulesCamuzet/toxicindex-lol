@@ -1,12 +1,12 @@
 import { config } from '../config.js';
-import { countMatchesByTierSince, insertMatch, matchExists } from '../db/matchRepository.js';
+import { countMatchesByTierSince, matchExists } from '../db/matchRepository.js';
 import { countPlayers, markPolled, nextPlayerToPoll } from '../db/playerRepository.js';
-import { extractMatch } from '../metrics/extract.js';
 import { RiotApiError, type RiotClient } from '../riot/riotClient.js';
 import { ALL_TIERS } from '../riot/types.js';
 import { sleep } from '../utils.js';
 import { Backfill } from './backfill.js';
 import { refreshPlayerPool } from './playerPool.js';
+import { storeMatch } from './storeMatch.js';
 
 export interface CollectorStats {
   running: boolean;
@@ -107,7 +107,7 @@ export class Collector {
       if (matchExists(id)) continue;
       const match = await this.riot.getMatch(id);
       if (match.info.queueId !== config.queueId) continue;
-      insertMatch(extractMatch(match, tier));
+      storeMatch(match, tier);
       this.stats.matchesCollected++;
       this.stats.lastMatchAt = match.info.gameEndTimestamp;
     }
