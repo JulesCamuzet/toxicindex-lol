@@ -47,3 +47,10 @@ try {
 } catch {
   // Column already exists.
 }
+
+// Migration: date of the player's most recent known game, used to renew the pool over time.
+try {
+  db.exec('ALTER TABLE players ADD COLUMN last_active_ms INTEGER NOT NULL DEFAULT 0');
+} catch {
+  // Column already exists.
+}

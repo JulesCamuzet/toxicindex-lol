@@ -34,7 +34,10 @@ export const config = {
 
   collector: {
     playersPerTier: 60, // players sampled from the ladder per tier at each pool refresh
-    maxPlayersPerTier: 400, // cap once players found in matches are added
+    maxPlayersPerTier: 400, // cap per tier, most recently active players are kept
+    inactiveAfterMs: 72 * 3600_000, // no known game for this long -> dropped from the pool
+    unpolledTtlMs: 24 * 3600_000, // ladder players never polled are dropped after this
+    maintenanceMs: 30 * 60_000, // how often the pool is pruned
     poolRefreshMs: 6 * 3600_000, // refresh the player pool every 6h
     firstLookbackMs: 3 * 3600_000, // how far back we look for a never-polled player
     matchesPerPoll: 5,

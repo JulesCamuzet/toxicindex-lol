@@ -1,6 +1,6 @@
 import { config } from '../config.js';
 import { countMatchesByTierSince, matchExists } from '../db/matchRepository.js';
-import { countPlayers, markPolled, nextPlayerToPoll } from '../db/playerRepository.js';
+import { countPlayers, markActive, markPolled, nextPlayerToPoll, prunePlayers } from '../db/playerRepository.js';
 import { RiotApiError, type RiotClient } from '../riot/riotClient.js';
 import { ALL_TIERS } from '../riot/types.js';
 import { sleep } from '../utils.js';
@@ -33,6 +33,7 @@ export class Collector {
   };
   readonly backfill: Backfill;
   private lastPoolRefresh = 0;
+  private lastMaintenance = 0;
 
   constructor(
     private readonly riot: RiotClient,
@@ -77,6 +78,11 @@ export class Collector {
       this.lastPoolRefresh = Date.now();
     }
 
+    if (Date.now() - this.lastMaintenance > config.collector.maintenanceMs) {
+      this.prunePool();
+      this.lastMaintenance = Date.now();
+    }
+
     if (!this.backfill.progress().done) {
       await this.backfill.step();
       return;
@@ -84,12 +90,26 @@ export class Collector {
     await this.pollLive();
   }
 
+  /** Drop players who stopped playing so the pool keeps renewing itself over time. */
+  private prunePool() {
+    const now = Date.now();
+    const removed = prunePlayers({
+      inactiveBeforeMs: now - config.collector.inactiveAfterMs,
+      unpolledBeforeMs: now - config.collector.unpolledTtlMs,
+      maxPerTier: config.collector.maxPlayersPerTier,
+    });
+    console.log(
+      `[collector] pool pruned: ${removed.inactive} inactive, ${removed.stale} never polled, ` +
+        `${removed.capped} over cap · ${countPlayers()} players left`,
+    );
+  }
+
   /** The tier with the fewest games in the live window (and someone to poll) goes next. */
   private pickPlayer() {
     const counts = countMatchesByTierSince(Date.now() - config.index.windowMs);
     const tiers = [...ALL_TIERS].sort((a, b) => (counts[a] ?? 0) - (counts[b] ?? 0));
     for (const tier of tiers) {
-      const player = nextPlayerToPoll(tier);
+      const player = nextPlayerToPoll(tier, Date.now() - config.collector.inactiveAfterMs);
       if (player) return { tier, player };
     }
     return null;
@@ -108,6 +128,7 @@ export class Collector {
     const ids = await fetchMatchIds(this.riot, player, Math.floor(since / 1000), config.collector.matchesPerPoll);
     if (!ids) return;
     markPolled(player.puuid, now);
+    if (ids.length > 0) markActive(player.puuid, now);
     this.stats.playersPolled++;
 
     for (const id of ids) {

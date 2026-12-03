@@ -1,16 +1,17 @@
 import { insertMatch } from '../db/matchRepository.js';
-import { addPlayersIfMissing } from '../db/playerRepository.js';
+import { touchPlayers } from '../db/playerRepository.js';
 import { extractMatch } from '../metrics/extract.js';
 import type { MatchDto } from '../riot/types.js';
 
 /**
- * Store a match and add its participants to the player pool. Players from the ladder are often
+ * Store a match and refresh its participants in the player pool. Players from the ladder are often
  * inactive (a request for zero games); players found in a fresh match are active by definition.
  */
 export function storeMatch(match: MatchDto, tier: string) {
   insertMatch(extractMatch(match, tier));
-  addPlayersIfMissing(
+  touchPlayers(
     match.info.participants.map((p) => p.puuid).filter(Boolean),
     tier,
+    match.info.gameEndTimestamp,
   );
 }

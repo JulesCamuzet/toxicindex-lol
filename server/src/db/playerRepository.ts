@@ -6,6 +6,11 @@ export interface PlayerRecord {
   lastPolledMs: number;
 }
 
+type PlayerRow = { puuid: string; tier: string; last_polled_ms: number };
+const toRecord = (row: PlayerRow | undefined): PlayerRecord | undefined =>
+  row && { puuid: row.puuid, tier: row.tier, lastPolledMs: row.last_polled_ms };
+
+/** Players sampled from the ladder. Their activity is unknown until they are polled. */
 export function upsertPlayers(puuids: string[], tier: string) {
   const stmt = db.prepare(
     'INSERT INTO players (puuid, tier, added_ms) VALUES (?, ?, ?) ON CONFLICT(puuid) DO UPDATE SET tier = excluded.tier',
@@ -15,54 +20,86 @@ export function upsertPlayers(puuids: string[], tier: string) {
 }
 
 /**
- * Add players found in a match (they just played, so they are active). Existing players keep their tier.
- * Matchmaking puts them roughly at the same level, so they inherit the tier of the player who led to the match.
+ * Players seen in a match that ended at `activeAtMs`: added if new (inheriting the tier of the player
+ * who led to the match, since matchmaking keeps levels close), and their last activity is refreshed.
+ * Existing players keep their tier.
  */
-export function addPlayersIfMissing(puuids: string[], tier: string) {
-  const stmt = db.prepare('INSERT OR IGNORE INTO players (puuid, tier, added_ms) VALUES (?, ?, ?)');
+export function touchPlayers(puuids: string[], tier: string, activeAtMs: number) {
+  const stmt = db.prepare(
+    `INSERT INTO players (puuid, tier, added_ms, last_active_ms) VALUES (?, ?, ?, ?)
+     ON CONFLICT(puuid) DO UPDATE SET last_active_ms = MAX(last_active_ms, excluded.last_active_ms)`,
+  );
   const now = Date.now();
-  for (const puuid of puuids) stmt.run(puuid, tier, now);
+  for (const puuid of puuids) stmt.run(puuid, tier, now, activeAtMs);
 }
 
-/** Keep only the `keep` most recently added players of a tier. */
-export function trimTier(tier: string, keep: number) {
-  db.prepare(
-    `DELETE FROM players WHERE tier = ? AND puuid NOT IN (
-       SELECT puuid FROM players WHERE tier = ? ORDER BY added_ms DESC LIMIT ?)`,
-  ).run(tier, tier, keep);
-}
-
-/** The player of a tier that has waited the longest since its last poll. */
-export function nextPlayerToPoll(tier: string): PlayerRecord | undefined {
-  const row = db
-    .prepare('SELECT puuid, tier, last_polled_ms FROM players WHERE tier = ? ORDER BY last_polled_ms ASC LIMIT 1')
-    .get(tier) as { puuid: string; tier: string; last_polled_ms: number } | undefined;
-  return row && { puuid: row.puuid, tier: row.tier, lastPolledMs: row.last_polled_ms };
+/** The player just showed new games: they are active now. */
+export function markActive(puuid: string, atMs: number) {
+  db.prepare('UPDATE players SET last_active_ms = MAX(last_active_ms, ?) WHERE puuid = ?').run(atMs, puuid);
 }
 
 export function markPolled(puuid: string, atMs: number) {
   db.prepare('UPDATE players SET last_polled_ms = ? WHERE puuid = ?').run(atMs, puuid);
 }
 
-export function countPlayers(): number {
-  return Number((db.prepare('SELECT COUNT(*) AS n FROM players').get() as { n: number }).n);
+export function markBackfilled(puuid: string) {
+  db.prepare('UPDATE players SET backfilled = 1 WHERE puuid = ?').run(puuid);
 }
 
 /**
- * A player of the tier whose recent history has not been fetched yet.
- * Most recently added first: players found in fresh matches are active, ladder ones often are not.
+ * Next player to poll for new games: recently active players first (they are the ones who
+ * produce games), then whoever has waited the longest since their last poll.
  */
+export function nextPlayerToPoll(tier: string, activeSinceMs: number): PlayerRecord | undefined {
+  const row = db
+    .prepare(
+      `SELECT puuid, tier, last_polled_ms FROM players WHERE tier = ?
+       ORDER BY CASE WHEN last_active_ms > ? THEN 0 ELSE 1 END, last_polled_ms ASC LIMIT 1`,
+    )
+    .get(tier, activeSinceMs) as PlayerRow | undefined;
+  return toRecord(row);
+}
+
+/** A player whose 48h history has not been fetched yet, most recently active (then added) first. */
 export function nextPlayerToBackfill(tier: string): PlayerRecord | undefined {
   const row = db
     .prepare(
-      'SELECT puuid, tier, last_polled_ms FROM players WHERE tier = ? AND backfilled = 0 ORDER BY added_ms DESC LIMIT 1',
+      `SELECT puuid, tier, last_polled_ms FROM players WHERE tier = ? AND backfilled = 0
+       ORDER BY last_active_ms DESC, added_ms DESC LIMIT 1`,
     )
-    .get(tier) as { puuid: string; tier: string; last_polled_ms: number } | undefined;
-  return row && { puuid: row.puuid, tier: row.tier, lastPolledMs: row.last_polled_ms };
+    .get(tier) as PlayerRow | undefined;
+  return toRecord(row);
 }
 
-export function markBackfilled(puuid: string) {
-  db.prepare('UPDATE players SET backfilled = 1 WHERE puuid = ?').run(puuid);
+export interface PruneOptions {
+  inactiveBeforeMs: number; // polled players with no game since then are dropped
+  unpolledBeforeMs: number; // never-polled players added before then are dropped
+  maxPerTier: number;
+}
+
+/** Renew the pool: drop inactive players, then cap each tier keeping the most recently active. */
+export function prunePlayers(o: PruneOptions): { inactive: number; stale: number; capped: number } {
+  const inactive = db
+    .prepare('DELETE FROM players WHERE last_polled_ms > 0 AND last_active_ms < ?')
+    .run(o.inactiveBeforeMs).changes;
+  const stale = db
+    .prepare('DELETE FROM players WHERE last_polled_ms = 0 AND last_active_ms = 0 AND added_ms < ?')
+    .run(o.unpolledBeforeMs).changes;
+  const capped = db
+    .prepare(
+      `DELETE FROM players WHERE puuid IN (
+         SELECT puuid FROM (
+           SELECT puuid, ROW_NUMBER() OVER (PARTITION BY tier ORDER BY last_active_ms DESC, added_ms DESC) AS rank
+           FROM players
+         ) WHERE rank > ?
+       )`,
+    )
+    .run(o.maxPerTier).changes;
+  return { inactive: Number(inactive), stale: Number(stale), capped: Number(capped) };
+}
+
+export function countPlayers(): number {
+  return Number((db.prepare('SELECT COUNT(*) AS n FROM players').get() as { n: number }).n);
 }
 
 export function deletePlayer(puuid: string) {
