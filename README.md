@@ -15,7 +15,7 @@ Without a key: `npm run seed:demo` fills 30 days of fake games (remove them with
 ## How it works
 
 - `server/src/collector`: samples players from every tier (league-v4), polls their new ranked games (match-v5).
-- `server/src/metrics`: turns each game into a few signals ("?" pings, early surrenders, AFKs, deaths, stomps)
+- `server/src/metrics`: turns each game into a few signals ("?" pings, early surrenders, AFKs)
   and combines them into a 0-100 score.
 - `server/src/services/baseline.ts`: scores are relative. Each signal is compared with its average over the last 48h
   **for the same tier**, in standard deviations: 50 = usual, 100 = two deviations worse, 0 = two deviations better.

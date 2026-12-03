@@ -25,7 +25,8 @@ export const COMPONENTS: ComponentDef[] = [
     label: '"?" pings',
     description: 'Question-mark pings per game minute',
     unit: '/min',
-    weight: 0.25,
+    // The only signal that tracks player behaviour directly (chat is not in the API): it leads the index.
+    weight: 0.55,
     measure: (m) => mean(played(m).map((x) => x.flamePingsPerMin)),
   },
   {
@@ -33,7 +34,8 @@ export const COMPONENTS: ComponentDef[] = [
     label: 'Early surrenders',
     description: 'Games ending in a remake or a surrender before 25 min',
     unit: '%',
-    weight: 0.2,
+    // Giving up early; also stands for one-sided games (it tracks the gold gap closely).
+    weight: 0.3,
     measure: (m) => share(m, (x) => x.remake || x.earlySurrender),
   },
   {
@@ -41,23 +43,8 @@ export const COMPONENTS: ComponentDef[] = [
     label: 'AFK & leavers',
     description: 'Games with at least one player who left or did not play',
     unit: '%',
+    // Rare event: a couple of games swing it a lot in a 2h window, so it weighs little.
     weight: 0.15,
     measure: (m) => share(m, (x) => x.afkPlayers > 0),
-  },
-  {
-    key: 'deaths',
-    label: 'Bloodbath',
-    description: 'Total deaths per game minute',
-    unit: '/min',
-    weight: 0.15,
-    measure: (m) => mean(played(m).map((x) => x.deathsPerMin)),
-  },
-  {
-    key: 'stomp',
-    label: 'Stomps',
-    description: 'Average end-game gold gap between teams',
-    unit: '%',
-    weight: 0.1,
-    measure: (m) => mean(played(m).map((x) => x.stomp)),
   },
 ];
