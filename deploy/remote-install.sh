@@ -78,7 +78,10 @@ esac
 sed -e "$CADDY_FILTER" -e "s|toxicindex.example.com|$DOMAIN|g" deploy/Caddyfile > /etc/caddy/Caddyfile
 systemctl reload caddy || systemctl restart caddy
 
-if grep -q "xxxx" server/.env; then
-  echo "!! RIOT_API_KEY is still the placeholder: edit $APP_DIR/server/.env, then: systemctl restart toxicindex"
+# Check the value actually used (last RIOT_API_KEY line), not comments or older lines.
+KEY="$(grep -E '^RIOT_API_KEY=' server/.env | tail -1 | cut -d= -f2- | tr -d '"'"'"' \r')"
+if [ -z "$KEY" ] || [[ "$KEY" == *xxxx* ]]; then
+  echo "!! RIOT_API_KEY is missing or still the placeholder in $APP_DIR/server/.env"
+  echo "   Edit it, then: systemctl restart toxicindex"
 fi
 echo "==> Done. Logs: journalctl -u toxicindex -f"
