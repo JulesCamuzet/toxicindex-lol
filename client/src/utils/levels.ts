@@ -20,6 +20,14 @@ export const levelFor = (score: number): Level =>
 
 export const formatScore = (score: number | null) => (score === null ? '—' : Math.round(score).toString());
 
+/** Short weekday in server time, e.g. "Wed". */
+export const formatDay = (ms: number) =>
+  new Date(ms).toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'Europe/Paris' });
+
+/** Hour of day (0-23) in server time. */
+export const parisHour = (ms: number) =>
+  Number(new Date(ms).toLocaleString('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Paris' }));
+
 export const formatTime = (ms: number) =>
   new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
 

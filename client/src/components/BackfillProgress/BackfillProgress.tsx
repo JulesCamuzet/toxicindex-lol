@@ -1,6 +1,6 @@
 import type { BackfillProgress as Progress } from '../../api/types';
 import { formatDuration } from '../../utils/levels';
-import { TIER_COLORS, tierShortLabel } from '../../utils/tiers';
+import { TIER_COLORS, tierShortLabel, tierTinyLabel } from '../../utils/tiers';
 import './BackfillProgress.css';
 
 interface Props {
@@ -48,7 +48,10 @@ export default function BackfillProgress({ progress }: Props) {
               className="backfill__tier"
               title={`${t.tier}: ${t.have}/${t.target} games${t.exhausted ? ' (no more players to fetch)' : ''}`}
             >
-              <span className="backfill__tier-name">{tierShortLabel(t.tier)}</span>
+              <span className="backfill__tier-name">
+                <span className="label-wide">{tierShortLabel(t.tier)}</span>
+                <span className="label-narrow">{tierTinyLabel(t.tier)}</span>
+              </span>
               <div className="backfill__tier-bar">
                 <div
                   className="backfill__tier-fill"

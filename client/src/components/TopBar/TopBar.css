@@ -9,8 +9,9 @@
   margin: 0 auto;
   padding: 12px 24px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 32px;
+  gap: 12px 32px;
 }
 
 .topbar__brand {
@@ -112,4 +113,41 @@
 
 @keyframes pulse {
   50% { opacity: 0.4; }
+}
+
+@media (max-width: 760px) {
+  .topbar__nav {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .topbar__inner {
+    padding: 10px 12px;
+    gap: 8px 12px;
+  }
+
+  .topbar__emblem {
+    width: 30px;
+    height: 30px;
+  }
+
+  .topbar__title {
+    font-size: 16px;
+  }
+
+  .topbar__tagline {
+    display: none;
+  }
+
+  .topbar__meta {
+    gap: 10px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 420px) {
+  .topbar__updated {
+    display: none;
+  }
 }

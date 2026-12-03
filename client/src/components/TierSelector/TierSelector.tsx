@@ -1,6 +1,6 @@
 import { TIERS, type TierFilter, type TierSummary } from '../../api/types';
 import { formatScore, levelFor } from '../../utils/levels';
-import { TIER_COLORS, tierLabel, tierShortLabel } from '../../utils/tiers';
+import { TIER_COLORS, tierLabel, tierShortLabel, tierTinyLabel } from '../../utils/tiers';
 import './TierSelector.css';
 
 interface Props {
@@ -37,7 +37,10 @@ export default function TierSelector({ value, onChange, summaries }: Props) {
               }
             >
               <span className="tiers__gem" />
-              <span className="tiers__name">{tierShortLabel(tier)}</span>
+              <span className="tiers__name">
+                <span className="label-wide">{tierShortLabel(tier)}</span>
+                <span className="label-narrow">{tierTinyLabel(tier)}</span>
+              </span>
               {tier !== 'ALL' && (
                 <span className="tiers__score">
                   {formatScore(score)}

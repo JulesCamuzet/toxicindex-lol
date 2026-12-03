@@ -25,6 +25,16 @@
   font-size: 11px;
 }
 
+.hchart__day {
+  stroke: var(--gold-4);
+  stroke-dasharray: 2 4;
+}
+
+.hchart__axis--day {
+  fill: var(--gold-2);
+  font-weight: 600;
+}
+
 .hchart__line {
   fill: none;
   stroke: var(--gold-2);

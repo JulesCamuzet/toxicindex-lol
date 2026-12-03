@@ -41,3 +41,17 @@ body {
     radial-gradient(ellipse at 100% 100%, rgba(70, 55, 20, 0.35), transparent 55%),
     var(--bg-0);
 }
+
+/* Show one of two label variants depending on the screen width. */
+.label-narrow {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .label-wide {
+    display: none;
+  }
+  .label-narrow {
+    display: inline;
+  }
+}

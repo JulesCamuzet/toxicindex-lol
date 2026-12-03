@@ -1,6 +1,6 @@
 import './App.css';
 import { useCallback } from 'react';
-import { fetchHistory, fetchHourly, fetchIndex, fetchStatus, fetchTiers } from './api/api';
+import { fetchHistory, fetchHourly, fetchIndex, fetchStatus, fetchTiers, HISTORY_HOURS } from './api/api';
 import BackfillProgress from './components/BackfillProgress/BackfillProgress';
 import Breakdown from './components/Breakdown/Breakdown';
 import DemoBanner from './components/DemoBanner/DemoBanner';
@@ -45,7 +45,7 @@ export default function App() {
             <Breakdown components={index?.components ?? []} />
           </Panel>
           <div className="app__charts">
-            <Panel title="Last 24 hours" subtitle={`Sliding 2h window · ${scope}`}>
+            <Panel title={`Last ${HISTORY_HOURS} hours`} subtitle={`Sliding 2h window · ${scope}`}>
               <HistoryChart points={history ?? []} />
             </Panel>
             <Panel title="Tilt clock" subtitle={`By hour of day · last 30 days · ${scope}`}>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { HistoryPoint } from '../../api/types';
 import { useElementWidth } from '../../hooks/useElementWidth';
-import { formatTime, LEVELS, levelFor } from '../../utils/levels';
+import { formatDay, formatTime, LEVELS, levelFor, parisHour } from '../../utils/levels';
 import ChartTooltip from '../ChartTooltip/ChartTooltip';
 import './HistoryChart.css';
 
@@ -41,13 +41,15 @@ export default function HistoryChart({ points }: Props) {
 
   const mapped = points.map((p) => ({ x: x(p.t), y: p.score === null ? null : y(p.score) }));
   const lines = segments(mapped);
-  // Label every 4 hours, in server time (Europe/Paris).
-  const xTicks = points.filter((p) => {
-    const label = formatTime(p.t);
-    return label.endsWith(':00') && Number(label.slice(0, 2)) % 4 === 0;
-  });
+  // Hour labels in server time (Europe/Paris), spaced so they never crowd: roughly one per 80px.
+  const hoursSpan = (t1 - t0) / 3_600_000;
+  const every = [3, 4, 6, 12, 24].find((h) => (hoursSpan / h) * 80 <= innerW) ?? 24;
+  const xTicks = points.filter((p) => new Date(p.t).getMinutes() === 0 && parisHour(p.t) % every === 0);
+  // Midnight shows the day instead of "00:00", so a 48h window stays readable.
+  const tickLabel = (t: number) => (parisHour(t) === 0 ? formatDay(t) : formatTime(t));
 
-  const onMove = (e: React.MouseEvent<SVGRectElement>) => {
+  // Pointer events cover mouse and touch; on touch the tooltip stays until the next tap.
+  const onMove = (e: React.PointerEvent<SVGRectElement>) => {
     const px = e.clientX - e.currentTarget.getBoundingClientRect().left + M.left;
     const idx = Math.round(((px - M.left) / innerW) * (points.length - 1));
     setHover(Math.max(0, Math.min(points.length - 1, idx)));
@@ -77,9 +79,20 @@ export default function HistoryChart({ points }: Props) {
             </text>
           </g>
         ))}
+        {xTicks
+          .filter((p) => parisHour(p.t) === 0)
+          .map((p) => (
+            <line key={`day-${p.t}`} className="hchart__day" x1={x(p.t)} x2={x(p.t)} y1={M.top} y2={M.top + innerH} />
+          ))}
         {xTicks.map((p) => (
-          <text key={p.t} className="hchart__axis" x={x(p.t)} y={HEIGHT - 6} textAnchor="middle">
-            {formatTime(p.t)}
+          <text
+            key={p.t}
+            className={`hchart__axis ${parisHour(p.t) === 0 ? 'hchart__axis--day' : ''}`}
+            x={x(p.t)}
+            y={HEIGHT - 6}
+            textAnchor="middle"
+          >
+            {tickLabel(p.t)}
           </text>
         ))}
 
@@ -114,14 +127,18 @@ export default function HistoryChart({ points }: Props) {
           width={innerW}
           height={innerH}
           fill="transparent"
-          onMouseMove={onMove}
-          onMouseLeave={() => setHover(null)}
+          style={{ touchAction: 'pan-y' }}
+          onPointerMove={onMove}
+          onPointerDown={onMove}
+          onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(null)}
         />
       </svg>
 
       {hovered && (
-        <ChartTooltip x={x(hovered.t)} y={hovered.score === null ? M.top + innerH / 2 : y(hovered.score)}>
-          <div>{formatTime(hovered.t)}</div>
+        <ChartTooltip containerWidth={width} x={x(hovered.t)} y={hovered.score === null ? M.top + innerH / 2 : y(hovered.score)}>
+          <div>
+            {formatDay(hovered.t)} {formatTime(hovered.t)}
+          </div>
           {hovered.score === null ? (
             <div>Not enough games</div>
           ) : (

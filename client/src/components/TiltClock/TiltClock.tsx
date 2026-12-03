@@ -44,7 +44,12 @@ export default function TiltClock({ points }: Props) {
           const w = slot - BAR_GAP;
           const isNow = p.hour === now;
           return (
-            <g key={p.hour} onMouseEnter={() => setHover(p.hour)} onMouseLeave={() => setHover(null)}>
+            <g
+              key={p.hour}
+              onPointerEnter={() => setHover(p.hour)}
+              onPointerDown={() => setHover(p.hour)}
+              onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(null)}
+            >
               {/* Full-height hit target, larger than the bar itself. */}
               <rect x={x} y={M.top} width={w} height={innerH} fill="transparent" />
               <path
@@ -53,7 +58,8 @@ export default function TiltClock({ points }: Props) {
                 fill={p.score === null ? 'var(--text-dim)' : levelFor(p.score).color}
               />
               {isNow && <rect className="tclock__now" x={x - 1} y={M.top} width={w + 2} height={innerH} />}
-              {(p.hour % 3 === 0 || isNow) && (
+              {/* Hour labels every 3h, skipped next to "now" so they never overlap it. */}
+              {(isNow || (p.hour % 3 === 0 && Math.abs(p.hour - now) > 1)) && (
                 <text
                   className={`tclock__axis ${isNow ? 'tclock__axis--now' : ''}`}
                   x={x + w / 2}
@@ -70,6 +76,7 @@ export default function TiltClock({ points }: Props) {
 
       {hovered && (
         <ChartTooltip
+          containerWidth={width}
           x={M.left + (hovered.hour + 0.5) * slot}
           y={M.top + innerH - ((hovered.score ?? 0) / 100) * innerH}
         >

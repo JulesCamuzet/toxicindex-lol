@@ -91,3 +91,21 @@
   color: var(--text-dim);
   text-align: center;
 }
+
+@media (max-width: 600px) {
+  .hero__score {
+    font-size: 44px;
+  }
+
+  .hero__level {
+    font-size: 20px;
+  }
+
+  .hero__facts > div {
+    padding: 8px 10px;
+  }
+
+  .hero__facts dd {
+    font-size: 14px;
+  }
+}

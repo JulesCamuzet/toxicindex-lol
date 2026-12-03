@@ -27,3 +27,14 @@
   color: var(--text-muted);
   font-style: italic;
 }
+
+@media (max-width: 600px) {
+  .breakdown__head {
+    display: none;
+  }
+
+  .breakdown .brow {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px 14px;
+  }
+}

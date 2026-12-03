@@ -21,3 +21,13 @@ export const tierLabel = (tier: TierFilter) =>
   tier === 'ALL' ? 'All tiers' : tier.charAt(0) + tier.slice(1).toLowerCase();
 
 export const tierShortLabel = (tier: TierFilter) => SHORT[tier] ?? tierLabel(tier);
+
+const TINY: Partial<Record<TierFilter, string>> = {
+  ALL: 'All',
+  EMERALD: 'Emer',
+  DIAMOND: 'Diam',
+  CHALLENGER: 'Chall',
+};
+
+/** Label short enough for a phone-width grid cell. */
+export const tierTinyLabel = (tier: TierFilter) => TINY[tier] ?? tierShortLabel(tier);

@@ -65,3 +65,16 @@
   font-size: 11px;
   color: var(--text-dim);
 }
+
+@media (max-width: 600px) {
+  .brow__name {
+    grid-column: 1 / -1;
+  }
+
+  .brow__value {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 92px;
+  }
+}

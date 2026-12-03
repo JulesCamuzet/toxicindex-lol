@@ -11,6 +11,8 @@ export function useElementWidth<T extends HTMLElement>(fallback = 600) {
   const ref = useCallback((node: T | null) => {
     observer.current?.disconnect();
     if (!node) return;
+    // Measure right away so the first paint already uses the real width (not the fallback).
+    setWidth(node.getBoundingClientRect().width);
     observer.current = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
     observer.current.observe(node);
   }, []);

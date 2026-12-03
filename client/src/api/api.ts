@@ -9,7 +9,9 @@ async function getJson<T>(path: string): Promise<T> {
 const tierQuery = (tier: TierFilter) => (tier === 'ALL' ? '' : `tier=${tier}`);
 
 export const fetchIndex = (tier: TierFilter) => getJson<LiveIndex>(`/index?${tierQuery(tier)}`);
-export const fetchHistory = (tier: TierFilter) => getJson<HistoryPoint[]>(`/history?hours=24&${tierQuery(tier)}`);
+export const HISTORY_HOURS = 48;
+export const fetchHistory = (tier: TierFilter) =>
+  getJson<HistoryPoint[]>(`/history?hours=${HISTORY_HOURS}&${tierQuery(tier)}`);
 export const fetchHourly = (tier: TierFilter) => getJson<HourlyPoint[]>(`/hourly?${tierQuery(tier)}`);
 export const fetchTiers = () => getJson<TierSummary[]>('/tiers');
 export const fetchStatus = () => getJson<Status>('/status');
