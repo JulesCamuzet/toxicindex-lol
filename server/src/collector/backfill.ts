@@ -5,6 +5,7 @@ import type { RiotClient } from '../riot/riotClient.js';
 import { ALL_TIERS } from '../riot/types.js';
 import { fetchMatchIds } from './fetchMatchIds.js';
 import { storeMatch } from './storeMatch.js';
+import { recordHistory } from './history.js';
 
 export interface TierProgress {
   tier: string;
@@ -94,6 +95,7 @@ export class Backfill {
       this.fetched++;
       added++;
     }
+    recordHistory(player, since * 1000, ids, config.backfill.matchesPerPlayer);
     console.log(
       `[backfill] ${next.tier}: player ${player.puuid.slice(0, 8)}… had ${ids.length} games in 48h, ${added} new` +
         ` (tier ${next.have + added}/${next.target})`,

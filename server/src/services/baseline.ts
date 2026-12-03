@@ -43,7 +43,8 @@ export function getBaseline(tier?: string): TierBaseline {
     // Variation between 2h windows; 0 until enough buckets exist (the noise floor takes over).
     const std = usable.length >= MIN_BUCKETS ? stdOf(usable.map((b) => c.measure(b))) : 0;
     // Spread of the signal from one game to the next, used for the sample-size noise floor.
-    const gameStd = stdOf(matches.map((m) => c.measure([m])));
+    const carrying = c.available ? matches.filter(c.available) : matches;
+    const gameStd = stdOf(carrying.map((m) => c.measure([m])));
     baselines[c.key] = { mean: avg, std, gameStd };
   }
 

@@ -1,11 +1,13 @@
 import { config } from '../config.js';
 import { countMatchesByTierSince, matchExists } from '../db/matchRepository.js';
 import { countPlayers, markActive, markPolled, nextPlayerToPoll, prunePlayers } from '../db/playerRepository.js';
+import { pruneParticipations } from '../db/participationRepository.js';
 import { RiotApiError, type RiotClient } from '../riot/riotClient.js';
 import { ALL_TIERS } from '../riot/types.js';
 import { sleep } from '../utils.js';
 import { Backfill } from './backfill.js';
 import { fetchMatchIds } from './fetchMatchIds.js';
+import { recordHistory } from './history.js';
 import { resetPlayersIfKeyChanged } from './keyChange.js';
 import { refreshPlayerPool } from './playerPool.js';
 import { storeMatch } from './storeMatch.js';
@@ -93,6 +95,8 @@ export class Collector {
   /** Drop players who stopped playing so the pool keeps renewing itself over time. */
   private prunePool() {
     const now = Date.now();
+    // Win/loss rows only serve runs of losses inside the baseline window: a week is plenty.
+    pruneParticipations(now - 7 * 24 * 3_600_000);
     const removed = prunePlayers({
       inactiveBeforeMs: now - config.collector.inactiveAfterMs,
       unpolledBeforeMs: now - config.collector.unpolledTtlMs,
@@ -140,6 +144,7 @@ export class Collector {
       this.stats.lastMatchAt = match.info.gameEndTimestamp;
     }
 
+    recordHistory(player, since, ids, config.collector.matchesPerPoll);
     if (ids.length === 0) await sleep(250); // avoid a hot loop when nobody played
   }
 }

@@ -40,7 +40,8 @@ export const config = {
     maintenanceMs: 30 * 60_000, // how often the pool is pruned
     poolRefreshMs: 6 * 3600_000, // refresh the player pool every 6h
     firstLookbackMs: 3 * 3600_000, // how far back we look for a never-polled player
-    matchesPerPoll: 5,
+    // One request either way: a long list rarely gets cut, which keeps each player's history without gaps.
+    matchesPerPoll: 20,
     idleDelayMs: 5_000, // pause when there is nothing to do
   },
 

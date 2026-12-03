@@ -48,6 +48,50 @@ try {
   // Column already exists.
 }
 
+// Migration: signals added later. NULL = game stored before they existed (see metrics/componentStatus.ts).
+for (const column of [
+  'leavers INTEGER', // players who left or stayed AFK (level far behind, gold left unspent)
+  'item_sellers INTEGER', // players who ended a long game with 3+ empty item slots
+  'max_pings_per_min REAL', // pings per minute of the most spammy player, "?" pings excluded
+  'streak_known INTEGER', // tracked players in this game whose 3 previous games are known
+  'streak_tilted INTEGER', // ...of whom queued again after 3 losses in a row
+]) {
+  try {
+    db.exec(`ALTER TABLE matches ADD COLUMN ${column}`);
+  } catch {
+    // Column already exists.
+  }
+}
+
+// One row per player per game: who won, used to follow each player's run of wins and losses.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS participations (
+    match_id TEXT NOT NULL,
+    puuid TEXT NOT NULL,
+    game_start_ms INTEGER NOT NULL,
+    game_end_ms INTEGER NOT NULL,
+    win INTEGER NOT NULL,
+    PRIMARY KEY (puuid, match_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_participations_end ON participations (game_end_ms);
+
+  CREATE TABLE IF NOT EXISTS streaks (
+    puuid TEXT NOT NULL,
+    match_id TEXT NOT NULL,
+    losses_before INTEGER NOT NULL,
+    PRIMARY KEY (puuid, match_id)
+  );
+`);
+// Games before this date have no participation rows, so no history can reach further back.
+db.prepare("INSERT OR IGNORE INTO meta (key, value) VALUES ('participations_since', ?)").run(String(Date.now()));
+
+// Migration: start of the period over which a player's game list is known without gaps.
+try {
+  db.exec('ALTER TABLE players ADD COLUMN history_since_ms INTEGER NOT NULL DEFAULT 0');
+} catch {
+  // Column already exists.
+}
+
 // Migration: date of the player's most recent known game, used to renew the pool over time.
 try {
   db.exec('ALTER TABLE players ADD COLUMN last_active_ms INTEGER NOT NULL DEFAULT 0');

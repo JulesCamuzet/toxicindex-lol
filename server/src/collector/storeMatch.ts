@@ -1,6 +1,7 @@
 import { insertMatch } from '../db/matchRepository.js';
+import { insertParticipations } from '../db/participationRepository.js';
 import { touchPlayers } from '../db/playerRepository.js';
-import { extractMatch } from '../metrics/extract.js';
+import { extractMatch, extractParticipations } from '../metrics/extract.js';
 import type { MatchDto } from '../riot/types.js';
 
 /**
@@ -9,6 +10,7 @@ import type { MatchDto } from '../riot/types.js';
  */
 export function storeMatch(match: MatchDto, tier: string) {
   insertMatch(extractMatch(match, tier));
+  insertParticipations(extractParticipations(match));
   touchPlayers(
     match.info.participants.map((p) => p.puuid).filter(Boolean),
     tier,

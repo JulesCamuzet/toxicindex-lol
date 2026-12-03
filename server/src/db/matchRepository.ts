@@ -10,30 +10,39 @@ export interface MatchRecord {
   remake: boolean;
   earlySurrender: boolean; // surrendered before 25 minutes (FF15 / FF20)
   afkPlayers: number;
-  feeders: number; // players with an inting-level death count
+  feeders: number; // legacy, no longer scored
   deathsPerMin: number;
   flamePingsPerMin: number;
   stomp: number; // |gold diff| / total gold, 0 = even game
   isDemo: boolean;
+  // Signals added later: null for games stored before they existed.
+  leavers: number | null;
+  itemSellers: number | null;
+  maxPingsPerMin: number | null;
+  streakKnown: number | null;
+  streakTilted: number | null;
 }
 
 const insertStmt = db.prepare(`
   INSERT OR IGNORE INTO matches (match_id, tier, game_start_ms, game_end_ms, duration_s, remake, early_surrender,
-    afk_players, feeders, deaths_per_min, flame_pings_per_min, stomp, is_demo)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    afk_players, feeders, deaths_per_min, flame_pings_per_min, stomp, is_demo,
+    leavers, item_sellers, max_pings_per_min, streak_known, streak_tilted)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 
 export function insertMatch(m: MatchRecord) {
   insertStmt.run(
     m.matchId, m.tier, m.gameStartMs, m.gameEndMs, m.durationS, Number(m.remake), Number(m.earlySurrender),
     m.afkPlayers, m.feeders, m.deathsPerMin, m.flamePingsPerMin, m.stomp, Number(m.isDemo),
+    m.leavers, m.itemSellers, m.maxPingsPerMin, m.streakKnown, m.streakTilted,
   );
 }
 
 const existsStmt = db.prepare('SELECT 1 FROM matches WHERE match_id = ?');
 export const matchExists = (matchId: string) => existsStmt.get(matchId) !== undefined;
 
-type Row = Record<string, number | string>;
+type Row = Record<string, number | string | null>;
+const nullable = (v: number | string | null | undefined) => (v === null || v === undefined ? null : Number(v));
 
 const toRecord = (r: Row): MatchRecord => ({
   matchId: String(r.match_id),
@@ -49,6 +58,11 @@ const toRecord = (r: Row): MatchRecord => ({
   flamePingsPerMin: Number(r.flame_pings_per_min),
   stomp: Number(r.stomp),
   isDemo: r.is_demo === 1,
+  leavers: nullable(r.leavers),
+  itemSellers: nullable(r.item_sellers),
+  maxPingsPerMin: nullable(r.max_pings_per_min),
+  streakKnown: nullable(r.streak_known),
+  streakTilted: nullable(r.streak_tilted),
 });
 
 const rangeStmt = db.prepare('SELECT * FROM matches WHERE game_end_ms > ? AND game_end_ms <= ? ORDER BY game_end_ms');
@@ -73,6 +87,20 @@ export function countMatchesByTierSince(fromMs: number): Record<string, number> 
     .prepare('SELECT tier, COUNT(*) AS n FROM matches WHERE game_end_ms > ? GROUP BY tier')
     .all(fromMs) as { tier: string; n: number }[];
   return Object.fromEntries(rows.map((r) => [r.tier, Number(r.n)]));
+}
+
+/** End time of the oldest game that carries the signals added later (they all arrived together), or null. */
+export function oldestMatchWithNewSignals(): number | null {
+  const row = db.prepare('SELECT MIN(game_end_ms) AS t FROM matches WHERE leavers IS NOT NULL').get() as Row;
+  return nullable(row.t);
+}
+
+/** Count one more known run of games in a match, and whether it followed 3 losses in a row. */
+export function addStreakToMatch(matchId: string, tilted: boolean) {
+  db.prepare(
+    `UPDATE matches SET streak_known = COALESCE(streak_known, 0) + 1,
+       streak_tilted = COALESCE(streak_tilted, 0) + ? WHERE match_id = ?`,
+  ).run(Number(tilted), matchId);
 }
 
 export function countMatches(): number {

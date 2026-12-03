@@ -32,6 +32,17 @@ export interface ParticipantDto {
   totalMinionsKilled: number;
   gameEndedInSurrender: boolean;
   gameEndedInEarlySurrender: boolean;
+  win: boolean;
+  champLevel: number;
+  goldSpent: number;
+  neutralMinionsKilled?: number;
+  // Item slots at the end of the game (0 = empty); item6 is the trinket.
+  item0: number;
+  item1: number;
+  item2: number;
+  item3: number;
+  item4: number;
+  item5: number;
   // Ping counters (see metrics/extract.ts for how we use them).
   enemyMissingPings?: number;
   baitPings?: number;

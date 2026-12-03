@@ -60,6 +60,11 @@ for (let hourStart = now - DAYS * 24 * HOUR; hourStart < now; hourStart += HOUR)
       flamePingsPerMin: rand(0.8, 1.8) + f * 2,
       stomp: rand(0.02, 0.12) + f * 0.06,
       isDemo: true,
+      leavers: remake ? 0 : chance(0.03 + f * 0.1) ? 1 : 0,
+      itemSellers: chance(0.01 + f * 0.04) ? 1 : 0,
+      maxPingsPerMin: rand(2, 4) + f * 3,
+      streakKnown: 2,
+      streakTilted: (chance(0.12 + f * 0.1) ? 1 : 0) + (chance(0.12 + f * 0.1) ? 1 : 0),
     });
   }
 }

@@ -1,5 +1,6 @@
 import { config } from '../config.js';
 import { getMatchesBetween, type MatchRecord } from '../db/matchRepository.js';
+import { componentStatus, type PendingComponent } from '../metrics/componentStatus.js';
 import { scoreMatches, type ComponentScore } from '../metrics/score.js';
 import { ALL_TIERS } from '../riot/types.js';
 import { hourInZone } from '../utils.js';
@@ -18,6 +19,7 @@ export interface LiveIndex {
   usualForThisHour: number | null; // typical score at this hour of day
   baselineReady: boolean;
   baselineSize: number; // games in the 48h baseline
+  pendingComponents: PendingComponent[]; // signals still collecting history, not in the score yet
   demo: boolean;
   updatedAt: number;
 }
@@ -40,6 +42,7 @@ export function getLiveIndex(tier?: string): LiveIndex {
     usualForThisHour: usual?.score ?? null,
     baselineReady: baseline.ready,
     baselineSize: baseline.sampleSize,
+    pendingComponents: componentStatus().pending,
     demo: matches.some((m) => m.isDemo),
     updatedAt: matches.at(-1)?.gameEndMs ?? now,
   };

@@ -42,7 +42,7 @@ export default function App() {
             <IndexHero index={index} />
           </Panel>
           <Panel title="Breakdown" subtitle="What drives the score">
-            <Breakdown components={index?.components ?? []} />
+            <Breakdown components={index?.components ?? []} pending={index?.pendingComponents} />
           </Panel>
           <div className="app__charts">
             <Panel title={`Last ${HISTORY_HOURS} hours`} subtitle={`Sliding 2h window · ${scope}`}>

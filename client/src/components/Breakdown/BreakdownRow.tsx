@@ -7,7 +7,10 @@ interface Props {
 }
 
 function formatValue(value: number, unit: string) {
-  return unit === '%' ? `${Math.round(value * 100)}%` : `${value.toFixed(2)} ${unit}`;
+  if (unit !== '%') return `${value.toFixed(2)} ${unit}`;
+  const pct = value * 100;
+  // Rare events (a few % of games) need a decimal to show any movement.
+  return pct < 10 ? `${pct.toFixed(1)}%` : `${Math.round(pct)}%`;
 }
 
 /** One signal: name, raw measurement and its 0-100 contribution bar. */

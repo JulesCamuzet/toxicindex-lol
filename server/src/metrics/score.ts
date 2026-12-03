@@ -1,7 +1,7 @@
 import { config } from '../config.js';
 import type { MatchRecord } from '../db/matchRepository.js';
 import { clamp } from '../utils.js';
-import { COMPONENTS } from './components.js';
+import { componentStatus } from './componentStatus.js';
 
 /** What "normal" looks like for one signal: its 48h average and usual variation. */
 export interface Baseline {
@@ -52,10 +52,12 @@ export const labelFor = (score: number) => LEVELS.find(([max]) => score < max)![
  * 50 = exactly normal, 100 = two deviations worse than usual, 0 = two deviations better.
  */
 export function scoreMatches(matches: MatchRecord[], baselines: BaselineMap): ScoreResult {
-  const components = COMPONENTS.map((c) => {
+  // Pending signals (not enough history yet) are left out; weights are normalised below.
+  const components = componentStatus().active.map((c) => {
     const value = c.measure(matches);
     const { mean } = baselines[c.key];
-    const z = (value - mean) / effectiveStd(baselines[c.key], matches.length);
+    const sampleSize = c.available ? matches.filter(c.available).length : matches.length;
+    const z = (value - mean) / effectiveStd(baselines[c.key], sampleSize);
     const score = clamp(50 + config.baseline.zScale * z, 0, 100);
     return {
       key: c.key,

@@ -3,6 +3,7 @@ import type { Collector } from '../collector/collector.js';
 import { config } from '../config.js';
 import { countMatches, countMatchesSince } from '../db/matchRepository.js';
 import { countPlayers } from '../db/playerRepository.js';
+import { pendingPreview } from '../metrics/pendingPreview.js';
 import type { RiotClient } from '../riot/riotClient.js';
 import { ALL_TIERS } from '../riot/types.js';
 import { getHistory, getHourlyProfile, getLiveIndex, getTierSummaries } from '../services/indexService.js';
@@ -44,6 +45,7 @@ export function createApiRouter(collector: Collector | null, riot: RiotClient | 
       playersTracked: countPlayers(),
       matchesTotal: countMatches(),
       matchesLastHour: countMatchesSince(Date.now() - 3600_000),
+      pendingSignals: pendingPreview(), // raw values of signals not scored yet, to check their detection early
     });
   });
 

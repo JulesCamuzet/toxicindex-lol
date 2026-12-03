@@ -20,8 +20,16 @@ export interface LiveIndex {
   usualForThisHour: number | null;
   baselineReady: boolean;
   baselineSize: number;
+  pendingComponents: PendingComponent[];
   demo: boolean;
   updatedAt: number;
+}
+
+/** A signal still collecting history: left out of the score until `readyAt`. */
+export interface PendingComponent {
+  key: string;
+  label: string;
+  readyAt: number | null;
 }
 
 export interface HistoryPoint {

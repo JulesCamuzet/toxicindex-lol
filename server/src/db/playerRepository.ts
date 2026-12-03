@@ -4,11 +4,12 @@ export interface PlayerRecord {
   puuid: string;
   tier: string;
   lastPolledMs: number;
+  historySinceMs: number; // 0 = unknown
 }
 
-type PlayerRow = { puuid: string; tier: string; last_polled_ms: number };
+type PlayerRow = { puuid: string; tier: string; last_polled_ms: number; history_since_ms: number };
 const toRecord = (row: PlayerRow | undefined): PlayerRecord | undefined =>
-  row && { puuid: row.puuid, tier: row.tier, lastPolledMs: row.last_polled_ms };
+  row && { puuid: row.puuid, tier: row.tier, lastPolledMs: row.last_polled_ms, historySinceMs: row.history_since_ms };
 
 /** Players sampled from the ladder. Their activity is unknown until they are polled. */
 export function upsertPlayers(puuids: string[], tier: string) {
@@ -53,7 +54,7 @@ export function markBackfilled(puuid: string) {
 export function nextPlayerToPoll(tier: string, activeSinceMs: number): PlayerRecord | undefined {
   const row = db
     .prepare(
-      `SELECT puuid, tier, last_polled_ms FROM players WHERE tier = ?
+      `SELECT puuid, tier, last_polled_ms, history_since_ms FROM players WHERE tier = ?
        ORDER BY CASE WHEN last_active_ms > ? THEN 0 ELSE 1 END, last_polled_ms ASC LIMIT 1`,
     )
     .get(tier, activeSinceMs) as PlayerRow | undefined;
@@ -64,7 +65,7 @@ export function nextPlayerToPoll(tier: string, activeSinceMs: number): PlayerRec
 export function nextPlayerToBackfill(tier: string): PlayerRecord | undefined {
   const row = db
     .prepare(
-      `SELECT puuid, tier, last_polled_ms FROM players WHERE tier = ? AND backfilled = 0
+      `SELECT puuid, tier, last_polled_ms, history_since_ms FROM players WHERE tier = ? AND backfilled = 0
        ORDER BY last_active_ms DESC, added_ms DESC LIMIT 1`,
     )
     .get(tier) as PlayerRow | undefined;
@@ -108,4 +109,8 @@ export function deletePlayer(puuid: string) {
 
 export function deleteAllPlayers() {
   db.prepare('DELETE FROM players').run();
+}
+
+export function setHistorySince(puuid: string, sinceMs: number) {
+  db.prepare('UPDATE players SET history_since_ms = ? WHERE puuid = ?').run(sinceMs, puuid);
 }

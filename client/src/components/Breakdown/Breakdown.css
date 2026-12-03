@@ -23,6 +23,28 @@
   text-align: right;
 }
 
+.breakdown__pending {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  padding: 12px 4px 0;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.breakdown__pending-title {
+  flex-basis: 100%;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.breakdown__pending strong {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
 .breakdown__empty {
   color: var(--text-muted);
   font-style: italic;
