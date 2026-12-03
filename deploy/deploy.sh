@@ -13,12 +13,18 @@ APP_DIR=/opt/toxicindex
 
 cd "$(dirname "$0")/.."
 
+# One shared SSH connection for the whole run: you authenticate once instead of once per command.
+SOCKET="$(mktemp -u /tmp/toxicindex-ssh-XXXXXX)"
+SSH_OPTS=(-o ControlMaster=auto -o "ControlPath=$SOCKET" -o ControlPersist=120)
+cleanup() { ssh "${SSH_OPTS[@]}" -O exit "$TARGET" 2>/dev/null || true; }
+trap cleanup EXIT
+
 # Minimal images sometimes lack rsync on the server side.
-ssh "$TARGET" "command -v rsync >/dev/null || (apt-get update && apt-get install -y rsync)"
+ssh "${SSH_OPTS[@]}" "$TARGET" "command -v rsync >/dev/null || (apt-get update && apt-get install -y rsync)"
 
 # Never sent: dependencies, build output, the local database and local secrets.
 # Excluded paths are also protected from --delete on the server.
-rsync -az --delete \
+rsync -az --delete -e "ssh ${SSH_OPTS[*]}" \
   --exclude node_modules \
   --exclude dist \
   --exclude .git \
@@ -27,4 +33,4 @@ rsync -az --delete \
   --exclude server/.env \
   ./ "$TARGET:$APP_DIR/"
 
-ssh "$TARGET" "bash $APP_DIR/deploy/remote-install.sh $DOMAIN"
+ssh "${SSH_OPTS[@]}" "$TARGET" "bash $APP_DIR/deploy/remote-install.sh $DOMAIN"
