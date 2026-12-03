@@ -22,8 +22,11 @@ deploy/deploy.sh <VPS_IP>          # connects as root, domain toxicindex-lol.com
 deploy/deploy.sh <VPS_IP> :80      # no domain: plain HTTP on the IP
 ```
 
-This copies the code to `/opt/toxicindex`, installs Node 22 and Caddy if missing, creates a `toxicindex` system
-user, builds everything and starts the `toxicindex` service.
+The server clones the GitHub repository (branch `main`) into `/opt/toxicindex`, installs Node 22 and Caddy if
+missing, creates a `toxicindex` system user, builds everything and starts the `toxicindex` service.
+
+**What is deployed is what is pushed on GitHub**, not your local files: the script refuses to run if you have
+local commits that are not pushed, and warns about uncommitted changes.
 
 Then set the Riot key on the server (first deploy only):
 
@@ -37,13 +40,16 @@ The backfill (48h of games for every tier) starts automatically; follow it on th
 
 ## 3. Updates
 
-Same command, any time:
+Push, then run the same command:
 
 ```bash
+git push origin main
 deploy/deploy.sh <VPS_IP>
 ```
 
-The database (`server/data`) and `server/.env` on the server are never overwritten.
+The server does `git fetch` + `git reset --hard origin/main`, so it always matches GitHub exactly (local edits made
+directly on the server are discarded). The database (`server/data`) and `server/.env` are ignored by git and are
+never touched. To deploy from a fork or a private repository, set `DEPLOY_REPO=<clone-url>`.
 
 ## 4. Everyday commands (on the server)
 
