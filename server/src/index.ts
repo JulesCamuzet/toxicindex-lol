@@ -2,11 +2,13 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { Collector } from './collector/collector.js';
+import { upgradeStoredData } from './collector/dataVersion.js';
 import { config } from './config.js';
 import { RiotClient } from './riot/riotClient.js';
 import { createApiRouter } from './routes/api.js';
 
 const riot = config.riotApiKey ? new RiotClient(config.riotApiKey) : null;
+if (riot) upgradeStoredData();
 const collector = riot ? new Collector(riot, config.riotApiKey) : null;
 
 const app = express();

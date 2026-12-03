@@ -1,5 +1,6 @@
 import { insertMatch } from '../db/matchRepository.js';
 import { insertParticipations } from '../db/participationRepository.js';
+import { saveRawMatch } from '../db/rawRepository.js';
 import { touchPlayers } from '../db/playerRepository.js';
 import { extractMatch, extractParticipations } from '../metrics/extract.js';
 import type { MatchDto } from '../riot/types.js';
@@ -9,6 +10,7 @@ import type { MatchDto } from '../riot/types.js';
  * inactive (a request for zero games); players found in a fresh match are active by definition.
  */
 export function storeMatch(match: MatchDto, tier: string) {
+  saveRawMatch(match, tier);
   insertMatch(extractMatch(match, tier));
   insertParticipations(extractParticipations(match));
   touchPlayers(

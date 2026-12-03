@@ -42,6 +42,8 @@ export const config = {
     firstLookbackMs: 3 * 3600_000, // how far back we look for a never-polled player
     // One request either way: a long list rarely gets cut, which keeps each player's history without gaps.
     matchesPerPoll: 20,
+    // Full Riot matches (~5-10 KB each compressed) are kept this long, to compute future signals from them.
+    rawRetentionMs: 14 * 24 * 3_600_000,
     idleDelayMs: 5_000, // pause when there is nothing to do
   },
 
