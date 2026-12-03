@@ -1,0 +1,29 @@
+.breakdown {
+  display: flex;
+  flex-direction: column;
+}
+
+.breakdown__head,
+.breakdown .brow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 180px;
+  gap: 16px;
+  align-items: center;
+}
+
+.breakdown__head {
+  padding: 0 4px 8px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.breakdown__head span:nth-child(2) {
+  text-align: right;
+}
+
+.breakdown__empty {
+  color: var(--text-muted);
+  font-style: italic;
+}

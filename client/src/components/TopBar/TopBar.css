@@ -1,0 +1,115 @@
+.topbar {
+  background: linear-gradient(180deg, #0b1626, var(--bg-0));
+  border-bottom: 1px solid var(--gold-5);
+  box-shadow: 0 1px 0 rgba(200, 170, 110, 0.15);
+}
+
+.topbar__inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.topbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar__emblem {
+  width: 38px;
+  height: 38px;
+}
+.topbar__emblem polygon:first-child {
+  fill: var(--bg-1);
+  stroke: var(--gold-3);
+  stroke-width: 2;
+}
+.topbar__emblem polygon:last-child {
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 1.5;
+}
+
+.topbar__title {
+  font-family: var(--font-title);
+  font-size: 20px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-1);
+}
+
+.topbar__tagline {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.topbar__nav {
+  display: flex;
+  gap: 24px;
+  align-self: stretch;
+  align-items: center;
+}
+
+.topbar__tab {
+  font-family: var(--font-title);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 6px 0;
+}
+
+.topbar__tab--active {
+  color: var(--gold-1);
+  border-bottom: 2px solid var(--gold-2);
+}
+
+.topbar__meta {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 12px;
+}
+
+.topbar__region {
+  padding: 3px 10px;
+  border: 1px solid var(--gold-4);
+  color: var(--gold-2);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.topbar__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.topbar__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.topbar__state--live { color: var(--teal); }
+.topbar__state--live .topbar__dot { box-shadow: 0 0 8px var(--teal); animation: pulse 2s infinite; }
+.topbar__state--warn { color: var(--gold-2); }
+.topbar__state--error { color: var(--level-zoo); }
+.topbar__state--idle { color: var(--text-dim); }
+
+.topbar__updated {
+  color: var(--text-muted);
+}
+
+@keyframes pulse {
+  50% { opacity: 0.4; }
+}

@@ -1,0 +1,30 @@
+.app {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px 24px;
+}
+
+.app__grid {
+  display: grid;
+  grid-template-columns: minmax(360px, 5fr) 7fr;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.app__wide {
+  grid-column: 1 / -1;
+}
+
+.app__charts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: 20px;
+}
+
+@media (max-width: 960px) {
+  .app__grid,
+  .app__charts {
+    grid-template-columns: 1fr;
+  }
+}

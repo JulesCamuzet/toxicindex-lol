@@ -1,0 +1,41 @@
+.tclock {
+  position: relative;
+  width: 100%;
+}
+
+.tclock svg {
+  display: block;
+}
+
+.tclock--empty {
+  min-height: 240px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.tclock__bar {
+  opacity: 0.8;
+  transition: opacity 0.15s;
+}
+
+.tclock__bar--hover {
+  opacity: 1;
+}
+
+.tclock__now {
+  fill: none;
+  stroke: var(--gold-1);
+  stroke-dasharray: 3 3;
+}
+
+.tclock__axis {
+  fill: var(--text-dim);
+  font-size: 11px;
+}
+
+.tclock__axis--now {
+  fill: var(--gold-1);
+  font-weight: 600;
+}

@@ -1,0 +1,93 @@
+.tiers {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.tiers__caption {
+  font-family: var(--font-title);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-2);
+}
+
+.tiers__list {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tiers__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px 7px;
+  font: inherit;
+  color: var(--text-muted);
+  cursor: pointer;
+  background: linear-gradient(180deg, rgba(10, 20, 40, 0.9), var(--bg-0));
+  border: 1px solid var(--gold-5);
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.tiers__item:hover {
+  color: var(--gold-1);
+  border-color: var(--gold-4);
+}
+
+.tiers__item--active {
+  color: var(--gold-1);
+  border-color: var(--gold-2);
+  background: linear-gradient(180deg, rgba(200, 170, 110, 0.16), rgba(1, 10, 19, 0.95));
+  box-shadow: inset 0 -2px 0 var(--gold-2), 0 0 14px rgba(200, 170, 110, 0.18);
+}
+
+.tiers__item:focus-visible {
+  outline: 1px solid var(--teal);
+  outline-offset: 2px;
+}
+
+/* Small diamond in the tier's color, like a rank emblem. */
+.tiers__gem {
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  background: var(--tier-color);
+  box-shadow: 0 0 6px var(--tier-color);
+}
+
+.tiers__name {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tiers__score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-1);
+}
+
+.tiers__level {
+  width: 18px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+@media (max-width: 960px) {
+  .tiers__list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

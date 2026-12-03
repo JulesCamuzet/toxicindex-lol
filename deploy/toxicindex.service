@@ -1,0 +1,24 @@
+[Unit]
+Description=Toxic Index (LoL solo queue health index)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=toxicindex
+Group=toxicindex
+WorkingDirectory=/opt/toxicindex/server
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node dist/index.js
+Restart=always
+RestartSec=5
+
+# Hardening: the app only needs to write its SQLite database.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/toxicindex/server/data
+
+[Install]
+WantedBy=multi-user.target

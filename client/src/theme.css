@@ -1,0 +1,43 @@
+/* Palette inspired by the LoL client: deep navy, hextech gold, teal accents. */
+:root {
+  --bg-0: #010a13;
+  --bg-1: #0a1428;
+  --bg-2: #091428;
+  --panel: rgba(1, 10, 19, 0.85);
+  --gold-1: #f0e6d2;
+  --gold-2: #c8aa6e;
+  --gold-3: #c89b3c;
+  --gold-4: #785a28;
+  --gold-5: #463714;
+  --teal: #0ac8b9;
+  --teal-dark: #005a82;
+  --text: #cdbe91;
+  --text-muted: #a09b8c;
+  --text-dim: #5b5a56;
+  --grid: rgba(120, 90, 40, 0.25);
+
+  /* Index levels (always shown with their name, never color alone). */
+  --level-zen: #0ac8b9;
+  --level-healthy: #4fb06d;
+  --level-tense: #c8aa6e;
+  --level-tilted: #e07b39;
+  --level-zoo: #d13639;
+
+  --font-title: 'Cinzel', 'Times New Roman', serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(0, 90, 130, 0.35), transparent 60%),
+    radial-gradient(ellipse at 100% 100%, rgba(70, 55, 20, 0.35), transparent 55%),
+    var(--bg-0);
+}

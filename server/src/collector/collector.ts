@@ -1,0 +1,117 @@
+import { config } from '../config.js';
+import { countMatchesByTierSince, insertMatch, matchExists } from '../db/matchRepository.js';
+import { countPlayers, markPolled, nextPlayerToPoll } from '../db/playerRepository.js';
+import { extractMatch } from '../metrics/extract.js';
+import { RiotApiError, type RiotClient } from '../riot/riotClient.js';
+import { ALL_TIERS } from '../riot/types.js';
+import { sleep } from '../utils.js';
+import { Backfill } from './backfill.js';
+import { refreshPlayerPool } from './playerPool.js';
+
+export interface CollectorStats {
+  running: boolean;
+  startedAt: number | null;
+  matchesCollected: number;
+  playersPolled: number;
+  lastMatchAt: number | null;
+}
+
+/**
+ * Endless loop. First fills 48h of history per tier (backfill), then polls players for
+ * new games, always picking the tier with the fewest recent games to keep tiers balanced.
+ * Throughput is bounded by the rate limiter only.
+ */
+export class Collector {
+  readonly stats: CollectorStats = {
+    running: false,
+    startedAt: null,
+    matchesCollected: 0,
+    playersPolled: 0,
+    lastMatchAt: null,
+  };
+  readonly backfill: Backfill;
+  private lastPoolRefresh = 0;
+
+  constructor(private readonly riot: RiotClient) {
+    this.backfill = new Backfill(riot);
+  }
+
+  start() {
+    if (this.stats.running) return;
+    this.stats.running = true;
+    this.stats.startedAt = Date.now();
+    void this.loop();
+  }
+
+  stop() {
+    this.stats.running = false;
+  }
+
+  private async loop() {
+    while (this.stats.running) {
+      try {
+        await this.tick();
+      } catch (err) {
+        if (err instanceof RiotApiError && (err.status === 401 || err.status === 403)) {
+          console.error('[collector] API key rejected (expired?). Stopping. Update RIOT_API_KEY and restart.');
+          this.stop();
+          return;
+        }
+        console.warn('[collector]', (err as Error).message);
+        await sleep(config.collector.idleDelayMs);
+      }
+    }
+  }
+
+  private async tick() {
+    if (Date.now() - this.lastPoolRefresh > config.collector.poolRefreshMs || countPlayers() === 0) {
+      console.log('[collector] refreshing player pool');
+      await refreshPlayerPool(this.riot);
+      this.backfill.resetExhausted();
+      this.lastPoolRefresh = Date.now();
+    }
+
+    if (!this.backfill.progress().done) {
+      await this.backfill.step();
+      return;
+    }
+    await this.pollLive();
+  }
+
+  /** The tier with the fewest games in the live window (and someone to poll) goes next. */
+  private pickPlayer() {
+    const counts = countMatchesByTierSince(Date.now() - config.index.windowMs);
+    const tiers = [...ALL_TIERS].sort((a, b) => (counts[a] ?? 0) - (counts[b] ?? 0));
+    for (const tier of tiers) {
+      const player = nextPlayerToPoll(tier);
+      if (player) return { tier, player };
+    }
+    return null;
+  }
+
+  private async pollLive() {
+    const next = this.pickPlayer();
+    if (!next) {
+      await sleep(config.collector.idleDelayMs);
+      return;
+    }
+    const { tier, player } = next;
+
+    const now = Date.now();
+    const since = player.lastPolledMs || now - config.collector.firstLookbackMs;
+    const ids = await this.riot.getMatchIds(player.puuid, Math.floor(since / 1000), config.collector.matchesPerPoll);
+    markPolled(player.puuid, now);
+    this.stats.playersPolled++;
+
+    for (const id of ids) {
+      if (matchExists(id)) continue;
+      const match = await this.riot.getMatch(id);
+      if (match.info.queueId !== config.queueId) continue;
+      insertMatch(extractMatch(match, tier));
+      this.stats.matchesCollected++;
+      this.stats.lastMatchAt = match.info.gameEndTimestamp;
+    }
+
+    if (ids.length === 0) await sleep(250); // avoid a hot loop when nobody played
+  }
+}

@@ -1,0 +1,84 @@
+import { db } from './database.js';
+
+/** One analysed match, as stored in the database. */
+export interface MatchRecord {
+  matchId: string;
+  tier: string;
+  gameStartMs: number;
+  gameEndMs: number;
+  durationS: number;
+  remake: boolean;
+  earlySurrender: boolean; // surrendered before 25 minutes (FF15 / FF20)
+  afkPlayers: number;
+  feeders: number; // players with an inting-level death count
+  deathsPerMin: number;
+  flamePingsPerMin: number;
+  stomp: number; // |gold diff| / total gold, 0 = even game
+  isDemo: boolean;
+}
+
+const insertStmt = db.prepare(`
+  INSERT OR IGNORE INTO matches (match_id, tier, game_start_ms, game_end_ms, duration_s, remake, early_surrender,
+    afk_players, feeders, deaths_per_min, flame_pings_per_min, stomp, is_demo)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+`);
+
+export function insertMatch(m: MatchRecord) {
+  insertStmt.run(
+    m.matchId, m.tier, m.gameStartMs, m.gameEndMs, m.durationS, Number(m.remake), Number(m.earlySurrender),
+    m.afkPlayers, m.feeders, m.deathsPerMin, m.flamePingsPerMin, m.stomp, Number(m.isDemo),
+  );
+}
+
+const existsStmt = db.prepare('SELECT 1 FROM matches WHERE match_id = ?');
+export const matchExists = (matchId: string) => existsStmt.get(matchId) !== undefined;
+
+type Row = Record<string, number | string>;
+
+const toRecord = (r: Row): MatchRecord => ({
+  matchId: String(r.match_id),
+  tier: String(r.tier),
+  gameStartMs: Number(r.game_start_ms),
+  gameEndMs: Number(r.game_end_ms),
+  durationS: Number(r.duration_s),
+  remake: r.remake === 1,
+  earlySurrender: r.early_surrender === 1,
+  afkPlayers: Number(r.afk_players),
+  feeders: Number(r.feeders),
+  deathsPerMin: Number(r.deaths_per_min),
+  flamePingsPerMin: Number(r.flame_pings_per_min),
+  stomp: Number(r.stomp),
+  isDemo: r.is_demo === 1,
+});
+
+const rangeStmt = db.prepare('SELECT * FROM matches WHERE game_end_ms > ? AND game_end_ms <= ? ORDER BY game_end_ms');
+const rangeTierStmt = db.prepare(
+  'SELECT * FROM matches WHERE game_end_ms > ? AND game_end_ms <= ? AND tier = ? ORDER BY game_end_ms',
+);
+
+/** Matches that ended in (fromMs, toMs], optionally restricted to one tier. */
+export function getMatchesBetween(fromMs: number, toMs: number, tier?: string): MatchRecord[] {
+  const rows = tier ? rangeTierStmt.all(fromMs, toMs, tier) : rangeStmt.all(fromMs, toMs);
+  return (rows as Row[]).map(toRecord);
+}
+
+export function countMatchesSince(fromMs: number): number {
+  const row = db.prepare('SELECT COUNT(*) AS n FROM matches WHERE game_end_ms > ?').get(fromMs) as Row;
+  return Number(row.n);
+}
+
+/** Number of matches per tier that ended after `fromMs`. */
+export function countMatchesByTierSince(fromMs: number): Record<string, number> {
+  const rows = db
+    .prepare('SELECT tier, COUNT(*) AS n FROM matches WHERE game_end_ms > ? GROUP BY tier')
+    .all(fromMs) as { tier: string; n: number }[];
+  return Object.fromEntries(rows.map((r) => [r.tier, Number(r.n)]));
+}
+
+export function countMatches(): number {
+  return Number((db.prepare('SELECT COUNT(*) AS n FROM matches').get() as Row).n);
+}
+
+export function deleteDemoMatches() {
+  db.prepare('DELETE FROM matches WHERE is_demo = 1').run();
+}

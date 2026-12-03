@@ -1,0 +1,67 @@
+.brow {
+  padding: 12px 4px;
+  border-top: 1px solid rgba(70, 55, 20, 0.6);
+  transition: background 0.15s;
+}
+
+.brow:hover {
+  background: rgba(200, 170, 110, 0.05);
+}
+
+.brow__name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.brow__label {
+  font-weight: 600;
+  color: var(--gold-1);
+}
+
+.brow__desc {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.brow__value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.brow__score {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brow__bar {
+  flex: 1;
+  height: 8px;
+  background: var(--bg-1);
+  border: 1px solid var(--gold-5);
+}
+
+.brow__fill {
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  transition: width 0.8s ease;
+}
+
+.brow__number {
+  width: 28px;
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-1);
+}
+
+.brow__baseline {
+  font-size: 11px;
+  color: var(--text-dim);
+}

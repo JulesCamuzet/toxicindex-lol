@@ -1,0 +1,22 @@
+.demo-banner {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 20px;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text);
+  background: linear-gradient(90deg, rgba(200, 155, 60, 0.18), transparent);
+  border-left: 3px solid var(--gold-3);
+}
+
+.demo-banner strong {
+  font-family: var(--font-title);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-2);
+}
+
+.demo-banner code {
+  color: var(--gold-1);
+}

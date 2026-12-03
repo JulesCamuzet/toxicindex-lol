@@ -1,0 +1,47 @@
+.gauge {
+  width: 100%;
+  max-width: 380px;
+  display: block;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.gauge__track {
+  fill: none;
+  stroke: var(--bg-1);
+  stroke-width: 26;
+}
+
+.gauge__segment {
+  fill: none;
+  stroke-width: 18;
+  opacity: 0.9;
+}
+
+.gauge__tick {
+  fill: var(--text-dim);
+  font-size: 11px;
+  font-family: var(--font-body);
+}
+
+.gauge__reference circle {
+  fill: var(--gold-1);
+  stroke: var(--bg-0);
+  stroke-width: 2;
+}
+
+.gauge__needle {
+  transform-box: view-box;
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gauge__needle polygon {
+  fill: var(--gold-1);
+  filter: drop-shadow(0 0 4px rgba(240, 230, 210, 0.5));
+}
+
+.gauge__hub {
+  fill: var(--bg-1);
+  stroke: var(--gold-2);
+  stroke-width: 3;
+}

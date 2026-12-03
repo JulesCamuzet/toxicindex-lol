@@ -1,0 +1,16 @@
+.footer {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--gold-5);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.footer p {
+  margin: 0 0 8px;
+}
+
+.footer__legal {
+  color: var(--text-dim);
+  font-size: 11px;
+}

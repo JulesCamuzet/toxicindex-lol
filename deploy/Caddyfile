@@ -1,0 +1,11 @@
+# The install script replaces "toxicindex.example.com" with your domain.
+# With a real domain, Caddy gets and renews the HTTPS certificates automatically.
+toxicindex.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3001
+}
+
+# www redirects to the bare domain (removed by the install script when it does not apply).
+www.toxicindex.example.com {
+	redir https://toxicindex.example.com{uri} permanent
+}

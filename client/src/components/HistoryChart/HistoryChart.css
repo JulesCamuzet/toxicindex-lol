@@ -1,0 +1,44 @@
+.hchart {
+  position: relative;
+  width: 100%;
+}
+
+.hchart svg {
+  display: block;
+}
+
+.hchart--empty {
+  min-height: 240px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.hchart__grid {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+
+.hchart__axis {
+  fill: var(--text-dim);
+  font-size: 11px;
+}
+
+.hchart__line {
+  fill: none;
+  stroke: var(--gold-2);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.hchart__cross {
+  stroke: var(--gold-4);
+  stroke-dasharray: 3 3;
+}
+
+.hchart__marker {
+  fill: var(--gold-1);
+  stroke: var(--bg-0);
+  stroke-width: 2;
+}
