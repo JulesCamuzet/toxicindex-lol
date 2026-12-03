@@ -51,8 +51,9 @@ try {
 // Migration: signals added later. NULL = game stored before they existed (see metrics/componentStatus.ts).
 for (const column of [
   'leavers INTEGER', // players who left or stayed AFK (level far behind, gold left unspent)
-  'item_sellers INTEGER', // players who ended a long game with 3+ empty item slots
-  'max_pings_per_min REAL', // pings per minute of the most spammy player, "?" pings excluded
+  'item_sellers INTEGER', // players who ended a 20+ min game with 5+ empty item slots
+  'max_pings_per_min REAL', // legacy (most spammy player only), replaced by pings_per_min
+  'pings_per_min REAL', // pings per minute of all 10 players together, "?" pings excluded
   'streak_known INTEGER', // tracked players in this game whose 3 previous games are known
   'streak_tilted INTEGER', // ...of whom queued again after 3 losses in a row
 ]) {

@@ -62,7 +62,7 @@ for (let hourStart = now - DAYS * 24 * HOUR; hourStart < now; hourStart += HOUR)
       isDemo: true,
       leavers: remake ? 0 : chance(0.03 + f * 0.1) ? 1 : 0,
       itemSellers: chance(0.01 + f * 0.04) ? 1 : 0,
-      maxPingsPerMin: rand(2, 4) + f * 3,
+      pingsPerMin: rand(8, 14) + f * 6,
       streakKnown: 2,
       streakTilted: (chance(0.12 + f * 0.1) ? 1 : 0) + (chance(0.12 + f * 0.1) ? 1 : 0),
     });

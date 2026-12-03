@@ -4,7 +4,7 @@ export default function Footer() {
   return (
     <footer className="footer">
       <p>
-        Based on a sample of public ranked games from all tiers. Signals are indirect ("?" pings, surrenders, tilt
+        Based on a sample of public ranked games from all tiers. Signals are indirect (aggressive pings, surrenders, tilt
         queues, AFKs, ping spam, sold items): no chat data is used and no player is singled out.
       </p>
       <p className="footer__legal">

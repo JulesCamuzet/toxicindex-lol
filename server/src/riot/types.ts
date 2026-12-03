@@ -57,6 +57,7 @@ export interface ParticipantDto {
   onMyWayPings?: number;
   pushPings?: number;
   visionClearedPings?: number;
+  retreatPings?: number;
   basicPings?: number;
 }
 

@@ -11,7 +11,9 @@ import { extractMatch, extractParticipations } from '../metrics/extract.js';
  * downloads the last 48h again. Either way, new signals are scored right away.
  * Only called when a Riot key is set (otherwise nothing could refill deleted games).
  */
-const DATA_VERSION = 2;
+// 3: sold items need 5+ empty slots instead of 3; ping spam counts every player, not only the top one;
+//    aggressive pings = "?" + ward pings (ping spam takes the other types).
+const DATA_VERSION = 3;
 
 export function upgradeStoredData() {
   const current = Number(getMeta('data_version') ?? 1);

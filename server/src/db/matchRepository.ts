@@ -12,13 +12,13 @@ export interface MatchRecord {
   afkPlayers: number;
   feeders: number; // legacy, no longer scored
   deathsPerMin: number;
-  flamePingsPerMin: number;
+  flamePingsPerMin: number; // aggressive pings ("?" and ward) per minute, all players
   stomp: number; // |gold diff| / total gold, 0 = even game
   isDemo: boolean;
   // Signals added later: null for games stored before they existed.
   leavers: number | null;
   itemSellers: number | null;
-  maxPingsPerMin: number | null;
+  pingsPerMin: number | null; // all players together, "?" pings excluded
   streakKnown: number | null;
   streakTilted: number | null;
 }
@@ -26,20 +26,20 @@ export interface MatchRecord {
 const insertStmt = db.prepare(`
   INSERT OR IGNORE INTO matches (match_id, tier, game_start_ms, game_end_ms, duration_s, remake, early_surrender,
     afk_players, feeders, deaths_per_min, flame_pings_per_min, stomp, is_demo,
-    leavers, item_sellers, max_pings_per_min, streak_known, streak_tilted)
+    leavers, item_sellers, pings_per_min, streak_known, streak_tilted)
   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 
 const upsertStmt = db.prepare(`
   INSERT INTO matches (match_id, tier, game_start_ms, game_end_ms, duration_s, remake, early_surrender,
     afk_players, feeders, deaths_per_min, flame_pings_per_min, stomp, is_demo,
-    leavers, item_sellers, max_pings_per_min, streak_known, streak_tilted)
+    leavers, item_sellers, pings_per_min, streak_known, streak_tilted)
   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0)
   ON CONFLICT(match_id) DO UPDATE SET
     remake = excluded.remake, early_surrender = excluded.early_surrender, afk_players = excluded.afk_players,
     feeders = excluded.feeders, deaths_per_min = excluded.deaths_per_min,
     flame_pings_per_min = excluded.flame_pings_per_min, stomp = excluded.stomp, leavers = excluded.leavers,
-    item_sellers = excluded.item_sellers, max_pings_per_min = excluded.max_pings_per_min,
+    item_sellers = excluded.item_sellers, pings_per_min = excluded.pings_per_min,
     streak_known = COALESCE(streak_known, 0), streak_tilted = COALESCE(streak_tilted, 0)
 `);
 
@@ -48,7 +48,7 @@ export function upsertMatch(m: MatchRecord) {
   upsertStmt.run(
     m.matchId, m.tier, m.gameStartMs, m.gameEndMs, m.durationS, Number(m.remake), Number(m.earlySurrender),
     m.afkPlayers, m.feeders, m.deathsPerMin, m.flamePingsPerMin, m.stomp, Number(m.isDemo),
-    m.leavers, m.itemSellers, m.maxPingsPerMin,
+    m.leavers, m.itemSellers, m.pingsPerMin,
   );
 }
 
@@ -56,7 +56,7 @@ export function insertMatch(m: MatchRecord) {
   insertStmt.run(
     m.matchId, m.tier, m.gameStartMs, m.gameEndMs, m.durationS, Number(m.remake), Number(m.earlySurrender),
     m.afkPlayers, m.feeders, m.deathsPerMin, m.flamePingsPerMin, m.stomp, Number(m.isDemo),
-    m.leavers, m.itemSellers, m.maxPingsPerMin, m.streakKnown, m.streakTilted,
+    m.leavers, m.itemSellers, m.pingsPerMin, m.streakKnown, m.streakTilted,
   );
 }
 
@@ -82,7 +82,7 @@ const toRecord = (r: Row): MatchRecord => ({
   isDemo: r.is_demo === 1,
   leavers: nullable(r.leavers),
   itemSellers: nullable(r.item_sellers),
-  maxPingsPerMin: nullable(r.max_pings_per_min),
+  pingsPerMin: nullable(r.pings_per_min),
   streakKnown: nullable(r.streak_known),
   streakTilted: nullable(r.streak_tilted),
 });

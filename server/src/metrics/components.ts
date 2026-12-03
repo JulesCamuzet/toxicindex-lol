@@ -32,9 +32,9 @@ const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 
 export const COMPONENTS: ComponentDef[] = [
   {
-    key: 'flamePings',
-    label: '"?" pings',
-    description: 'Question-mark pings per game minute',
+    key: 'aggressivePings',
+    label: 'Aggressive pings',
+    description: '"?" and ward pings per game minute',
     unit: '/min',
     weight: 0.25,
     measure: (m) => mean(played(m).map((x) => x.flamePingsPerMin)),
@@ -75,17 +75,17 @@ export const COMPONENTS: ComponentDef[] = [
   {
     key: 'pingSpam',
     label: 'Ping spam',
-    description: 'Pings per minute of the most spammy player ("?" excluded)',
+    description: 'Other pings per game minute, all players',
     unit: '/min',
     weight: 0.1,
-    measure: (m) => mean(played(m).filter(hasNewSignals).map((x) => x.maxPingsPerMin!)),
+    measure: (m) => mean(played(m).filter(hasNewSignals).map((x) => x.pingsPerMin!)),
     available: (m) => hasNewSignals(m) && !m.remake,
     dataSince: oldestMatchWithNewSignals,
   },
   {
     key: 'itemSellers',
     label: 'Sold items',
-    description: 'Games where a player ended a long game with 3+ empty item slots',
+    description: 'Games where a player ended a 20+ min game with 5+ empty item slots',
     unit: '%',
     weight: 0.1,
     measure: (m) => share(played(m).filter(hasNewSignals), (x) => x.itemSellers! > 0),

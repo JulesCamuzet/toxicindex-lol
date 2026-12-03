@@ -25,17 +25,27 @@ function isLeaver(p: ParticipantDto, players: ParticipantDto[], durationS: numbe
   return durationS > 15 * 60 && p.totalDamageDealtToChampions < 1000 && p.totalMinionsKilled < 20;
 }
 
-/** Sold their items: 3+ empty item slots at the end of a long game (trinket not counted). */
+/**
+ * Sold their items: 5+ of the 6 item slots empty at the end of a 20+ min game (trinket not counted).
+ * Fewer is normal: a finished item costs ~3000 gold, so 3 items and 3 empty slots at 25 min is a
+ * regular (often losing) build. Checked on real games: 3-4 empty slots were ordinary builds,
+ * while 5-6 were players who had spent all their gold and ended with an empty inventory.
+ */
 function soldItems(p: ParticipantDto, durationS: number): boolean {
   if (durationS < 20 * 60) return false;
   const slots = [p.item0, p.item1, p.item2, p.item3, p.item4, p.item5];
-  return slots.filter((item) => !item).length >= 3;
+  return slots.filter((item) => !item).length >= 5;
 }
 
-// Every ping type except "?" (enemyMissing), which already has its own signal.
+/**
+ * Pings aimed at teammates more than at the game: on real games, losing teams use them more than winning
+ * ones ("?" x1.12, ward ping x1.17), while communication pings are used evenly or more by winners.
+ */
+const AGGRESSIVE_PING_FIELDS = ['enemyMissingPings', 'enemyVisionPings'] as const;
+// Every other ping type, for the ping spam signal (so no ping is counted by both signals).
 const PING_FIELDS = [
-  'allInPings', 'assistMePings', 'baitPings', 'basicPings', 'commandPings', 'dangerPings', 'enemyVisionPings',
-  'getBackPings', 'holdPings', 'needVisionPings', 'onMyWayPings', 'pushPings', 'visionClearedPings',
+  'allInPings', 'assistMePings', 'baitPings', 'basicPings', 'commandPings', 'dangerPings', 'getBackPings',
+  'holdPings', 'needVisionPings', 'onMyWayPings', 'pushPings', 'retreatPings', 'visionClearedPings',
 ] as const;
 const pingCount = (p: ParticipantDto) => PING_FIELDS.reduce((s, f) => s + (p[f] ?? 0), 0);
 
@@ -55,8 +65,8 @@ export function extractMatch(match: MatchDto, tier: string): MatchRecord {
   const surrendered = players.some((p) => p.gameEndedInSurrender);
 
   const totalDeaths = players.reduce((sum, p) => sum + p.deaths, 0);
-  // "enemyMissingPings" is the "?" ping, the classic passive-aggressive one when aimed at a teammate.
-  const flamePings = players.reduce((sum, p) => sum + (p.enemyMissingPings ?? 0), 0);
+  // "?" (enemyMissing) and ward (enemyVision) pings, the passive-aggressive ones when aimed at a teammate.
+  const flamePings = players.reduce((sum, p) => sum + AGGRESSIVE_PING_FIELDS.reduce((s, f) => s + (p[f] ?? 0), 0), 0);
 
   const leavers = remake ? [] : players.filter((p) => isLeaver(p, players, durationS));
 
@@ -82,7 +92,8 @@ export function extractMatch(match: MatchDto, tier: string): MatchRecord {
     leavers: leavers.length,
     // A leaver's slots are empty because they never shopped, not because they sold anything.
     itemSellers: players.filter((p) => !leavers.includes(p) && soldItems(p, durationS)).length,
-    maxPingsPerMin: Math.max(0, ...players.map(pingCount)) / durationMin,
+    // Every player counts: several players can tilt in the same game.
+    pingsPerMin: players.reduce((s, p) => s + pingCount(p), 0) / durationMin,
     streakKnown: 0, // filled in later, once the players' previous games are known (collector/history.ts)
     streakTilted: 0,
   };
