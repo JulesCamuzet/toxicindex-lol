@@ -27,5 +27,5 @@ Dev keys expire every 24h: the collector stops on 401/403, update the key and re
 
 ## Production
 
-See [deploy/DEPLOY.md](deploy/DEPLOY.md): one command (`deploy/deploy.sh root@<ip> <domain>`) installs and updates
+See [deploy/DEPLOY.md](deploy/DEPLOY.md): one command (`deploy/deploy.sh <ip>`) installs and updates
 the app on a Debian/Ubuntu VPS, behind Caddy with automatic HTTPS.

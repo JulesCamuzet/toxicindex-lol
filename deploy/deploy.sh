@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Runs ON YOUR MACHINE. Copies the project to the VPS, then installs/builds/restarts it there.
-#   deploy/deploy.sh root@203.0.113.10 toxicindex.example.com
-# The domain is optional (without it the site is served over plain HTTP on the server IP).
+#   deploy/deploy.sh <server-ip>                 -> root@<server-ip>, domain toxicindex-lol.com
+#   deploy/deploy.sh <server-ip> other-domain.com
+#   deploy/deploy.sh <server-ip> :80              -> no domain, plain HTTP on the IP
 set -euo pipefail
 
-TARGET="${1:?usage: deploy/deploy.sh user@host [domain]}"
-DOMAIN="${2:-}"
+HOST="${1:?usage: deploy/deploy.sh <server-ip> [domain]}"
+DOMAIN="${2:-toxicindex-lol.com}"
+# Connect as root unless a user is given explicitly (user@host).
+[[ "$HOST" == *@* ]] && TARGET="$HOST" || TARGET="root@$HOST"
 APP_DIR=/opt/toxicindex
 
 cd "$(dirname "$0")/.."

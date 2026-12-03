@@ -18,7 +18,8 @@ Internet ──443──> Caddy (HTTPS, auto certificates) ──> 127.0.0.1:300
 From the project root, on your machine:
 
 ```bash
-deploy/deploy.sh root@<VPS_IP> toxicindex.example.com   # or without the domain: plain HTTP on the IP
+deploy/deploy.sh <VPS_IP>          # connects as root, domain toxicindex-lol.com
+deploy/deploy.sh <VPS_IP> :80      # no domain: plain HTTP on the IP
 ```
 
 This copies the code to `/opt/toxicindex`, installs Node 22 and Caddy if missing, creates a `toxicindex` system
@@ -39,7 +40,7 @@ The backfill (48h of games for every tier) starts automatically; follow it on th
 Same command, any time:
 
 ```bash
-deploy/deploy.sh root@<VPS_IP> toxicindex.example.com
+deploy/deploy.sh <VPS_IP>
 ```
 
 The database (`server/data`) and `server/.env` on the server are never overwritten.
