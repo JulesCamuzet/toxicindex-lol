@@ -8,6 +8,15 @@ APP_DIR=/opt/toxicindex
 APP_USER=toxicindex
 cd "$APP_DIR"
 
+# --- Caddy is the reverse proxy: another web server on ports 80/443 would block it -------------
+for other in nginx apache2; do
+  if systemctl is-active --quiet "$other" 2>/dev/null; then
+    echo "!! $other is running and holds ports 80/443, which Caddy needs."
+    echo "   Stop it first:  systemctl disable --now $other   (then run the deploy again)"
+    exit 1
+  fi
+done
+
 # --- Swap on small machines (1 GB RAM): npm ci + the Vite build can exceed it ------------------
 # Some providers (e.g. Linode) already add a small swap (~512 MB): top it up when it is under 1 GB.
 if [ "$(awk '/MemTotal/ {print $2}' /proc/meminfo)" -lt 1500000 ] \
