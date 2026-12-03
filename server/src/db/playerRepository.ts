@@ -64,3 +64,11 @@ export function nextPlayerToBackfill(tier: string): PlayerRecord | undefined {
 export function markBackfilled(puuid: string) {
   db.prepare('UPDATE players SET backfilled = 1 WHERE puuid = ?').run(puuid);
 }
+
+export function deletePlayer(puuid: string) {
+  db.prepare('DELETE FROM players WHERE puuid = ?').run(puuid);
+}
+
+export function deleteAllPlayers() {
+  db.prepare('DELETE FROM players').run();
+}

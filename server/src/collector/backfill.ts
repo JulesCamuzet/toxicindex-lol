@@ -3,6 +3,7 @@ import { countMatchesByTierSince, matchExists } from '../db/matchRepository.js';
 import { markBackfilled, markPolled, nextPlayerToBackfill } from '../db/playerRepository.js';
 import type { RiotClient } from '../riot/riotClient.js';
 import { ALL_TIERS } from '../riot/types.js';
+import { fetchMatchIds } from './fetchMatchIds.js';
 import { storeMatch } from './storeMatch.js';
 
 export interface TierProgress {
@@ -78,7 +79,8 @@ export class Backfill {
 
     const now = Date.now();
     const since = Math.floor((now - config.backfill.lookbackMs) / 1000);
-    const ids = await this.riot.getMatchIds(player.puuid, since, config.backfill.matchesPerPlayer);
+    const ids = await fetchMatchIds(this.riot, player, since, config.backfill.matchesPerPlayer);
+    if (!ids) return;
     markBackfilled(player.puuid);
     markPolled(player.puuid, now); // live polling continues from here
 

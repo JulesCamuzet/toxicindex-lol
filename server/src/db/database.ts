@@ -34,6 +34,11 @@ db.exec(`
   );
 
   CREATE INDEX IF NOT EXISTS idx_matches_end ON matches (game_end_ms);
+
+  CREATE TABLE IF NOT EXISTS meta (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  );
 `);
 
 // Migration: players gained a `backfilled` flag (their last 48h were already fetched).

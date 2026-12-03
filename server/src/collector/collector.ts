@@ -5,6 +5,8 @@ import { RiotApiError, type RiotClient } from '../riot/riotClient.js';
 import { ALL_TIERS } from '../riot/types.js';
 import { sleep } from '../utils.js';
 import { Backfill } from './backfill.js';
+import { fetchMatchIds } from './fetchMatchIds.js';
+import { resetPlayersIfKeyChanged } from './keyChange.js';
 import { refreshPlayerPool } from './playerPool.js';
 import { storeMatch } from './storeMatch.js';
 
@@ -32,8 +34,12 @@ export class Collector {
   readonly backfill: Backfill;
   private lastPoolRefresh = 0;
 
-  constructor(private readonly riot: RiotClient) {
+  constructor(
+    private readonly riot: RiotClient,
+    apiKey: string,
+  ) {
     this.backfill = new Backfill(riot);
+    resetPlayersIfKeyChanged(apiKey);
   }
 
   start() {
@@ -99,7 +105,8 @@ export class Collector {
 
     const now = Date.now();
     const since = player.lastPolledMs || now - config.collector.firstLookbackMs;
-    const ids = await this.riot.getMatchIds(player.puuid, Math.floor(since / 1000), config.collector.matchesPerPoll);
+    const ids = await fetchMatchIds(this.riot, player, Math.floor(since / 1000), config.collector.matchesPerPoll);
+    if (!ids) return;
     markPolled(player.puuid, now);
     this.stats.playersPolled++;
 

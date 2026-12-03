@@ -7,7 +7,7 @@ import { RiotClient } from './riot/riotClient.js';
 import { createApiRouter } from './routes/api.js';
 
 const riot = config.riotApiKey ? new RiotClient(config.riotApiKey) : null;
-const collector = riot ? new Collector(riot) : null;
+const collector = riot ? new Collector(riot, config.riotApiKey) : null;
 
 const app = express();
 app.use('/api', createApiRouter(collector, riot));
