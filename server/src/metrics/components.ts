@@ -45,14 +45,6 @@ export const COMPONENTS: ComponentDef[] = [
     measure: (m) => share(m, (x) => x.afkPlayers > 0),
   },
   {
-    key: 'feeders',
-    label: 'Inting',
-    description: 'Games with at least one player at 10+ deaths',
-    unit: '%',
-    weight: 0.15,
-    measure: (m) => share(played(m), (x) => x.feeders > 0),
-  },
-  {
     key: 'deaths',
     label: 'Bloodbath',
     description: 'Total deaths per game minute',

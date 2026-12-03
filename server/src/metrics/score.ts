@@ -68,7 +68,9 @@ export function scoreMatches(matches: MatchRecord[], baselines: BaselineMap): Sc
       score,
     };
   });
+  // Weights are normalised so they always sum to 1, whatever signals exist; the UI shows these values.
   const totalWeight = components.reduce((s, c) => s + c.weight, 0);
-  const score = components.reduce((s, c) => s + c.score * c.weight, 0) / totalWeight;
+  for (const c of components) c.weight /= totalWeight;
+  const score = components.reduce((s, c) => s + c.score * c.weight, 0);
   return { score, label: labelFor(score), components };
 }
